@@ -25,7 +25,7 @@ SkyWarp регистрирует устройство в потребитель�
 ## Требования
 
 - iOS / iPadOS **17.0+**.
-- Сборка: macOS с Xcode 15+, [XcodeGen](https://github.com/yonaskolb/XcodeGen), Go **1.21.x**, Xcode Command Line Tools.
+- Сборка: macOS с Xcode 15+, [XcodeGen](https://github.com/yonaskolb/XcodeGen), Go **1.27.x**, Xcode Command Line Tools.
 - Для работы VPN на устройстве: **платный аккаунт Apple Developer** (10 $/мес или через Apple Developer Program). Бесплатный Apple ID (free provisioning) **не поддерживает** capability Network Extensions, поэтому собранный из исходников VPN не запустится без платной подписи.
 
 ## Сборка
@@ -133,7 +133,7 @@ API неофициальный и может измениться в любой 
 
 SkyWarp is an open-source, unofficial Cloudflare WARP client for iOS 17+ built with SwiftUI in a custom Material 3 Expressive design system. It registers a WARP device through the consumer WARP API, generates Curve25519 keys on-device, and runs WireGuard in a `NEPacketTunnelProvider` extension backed by `WireGuardKit` and `wireguard-go`.
 
-- **Build:** `bash scripts/build-wireguard-go.sh && xcodegen generate && open SkyWarp.xcodeproj` (macOS, Xcode 15+, Go 1.21.x).
+- **Build:** `bash scripts/build-wireguard-go.sh && xcodegen generate && open SkyWarp.xcodeproj` (macOS, Xcode 15+, Go 1.27.x).
 - **CI:** GitHub Actions produces an **unsigned** `SkyWarp-unsigned.ipa` artifact; tag pushes `v*` attach it to a release.
 - **Running the VPN requires a paid Apple Developer account** — Network Extensions (Packet Tunnel Provider) are not available with free provisioning. Re-sign both the app and `SkyWarpTunnel.appex` with profiles that include the Network Extensions capability.
 - **Privacy:** token and private key live in the iOS Keychain; no analytics, ads or third-party SDKs.
