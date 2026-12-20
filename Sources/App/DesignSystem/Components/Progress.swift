@@ -18,7 +18,7 @@ struct M3LinearProgress: View {
                         .fill(m3.secondaryContainer)
                     Capsule()
                         .fill(m3.primary)
-                        .frame(width: max(geometry.size.height, geometry.size.width * clamped))
+                        .frame(width: max(geometry.size.height, geometry.size.width * CGFloat(clamped)))
                 }
             }
             .frame(height: 4)

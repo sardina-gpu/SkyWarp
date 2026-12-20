@@ -104,7 +104,7 @@ struct M3IconButton: View {
             )
         )
         .disabled(!isInteractive)
-        .accessibilityLabel(accessibilityLabel)
+        .accessibilityLabel(Text(accessibilityLabel))
     }
 }
 
