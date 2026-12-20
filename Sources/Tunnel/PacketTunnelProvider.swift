@@ -201,8 +201,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             return "setTunnelNetworkSettings failed: \(underlying.localizedDescription)"
         case .startWireGuardBackend(let code):
             return "wgTurnOn returned \(code)"
-        default:
-            return "unknown adapter error"
         }
     }
 

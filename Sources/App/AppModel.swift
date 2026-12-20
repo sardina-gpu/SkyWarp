@@ -57,13 +57,17 @@ final class AppModel: ObservableObject {
     // MARK: - Init
 
     init(
-        tunnel: TunnelManager = TunnelManager(),
+        tunnel: TunnelManager? = nil,
         repository: ProfileRepository = ProfileRepository(),
-        settings: AppSettings = AppSettings()
+        settings: AppSettings? = nil
     ) {
-        self.tunnel = tunnel
+        // Default argument expressions are evaluated in a nonisolated context,
+        // so the @MainActor-isolated services are resolved inside the initializer.
+        let resolvedTunnel = tunnel ?? TunnelManager()
+        let resolvedSettings = settings ?? AppSettings()
+        self.tunnel = resolvedTunnel
         self.repository = repository
-        self.settings = settings
+        self.settings = resolvedSettings
 
         let loadedProfile = repository.loadProfile()
         let loadedSecrets = repository.loadSecrets()
@@ -76,9 +80,9 @@ final class AppModel: ObservableObject {
             self.profile = nil
             self.secrets = nil
         }
-        self.previousStatus = tunnel.status
+        self.previousStatus = resolvedTunnel.status
 
-        tunnel.$status
+        resolvedTunnel.$status
             .receive(on: DispatchQueue.main)
             .sink { [weak self] status in
                 Task { @MainActor in
