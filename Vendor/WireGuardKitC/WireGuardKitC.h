@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
 
+// Provides u_char / u_int16_t / u_int32_t below. With Clang modules (Xcode 26+
+// SDKs) the declarations are only visible if <sys/types.h> is imported first.
+#include <sys/types.h>
+
 #include "key.h"
 #include "x25519.h"
 
