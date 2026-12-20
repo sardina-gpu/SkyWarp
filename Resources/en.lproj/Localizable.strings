@@ -1,0 +1,275 @@
+/* About */
+"about.title" = "About SkyWarp";
+"about.tagline" = "An open-source Cloudflare WARP client for iOS, designed with Material 3 Expressive.";
+"about.description.title" = "What is SkyWarp?";
+"about.description.body" = "SkyWarp connects your iPhone or iPad to Cloudflare WARP over WireGuard. It registers a device with the same consumer WARP API the official 1.1.1.1 app uses, then hands the resulting tunnel to a Network Extension bundled inside the app.";
+"about.description.privacy" = "Your registration token and WireGuard private key never leave the device: they are stored in the iOS Keychain and the private key is passed only to the tunnel extension. SkyWarp contains no analytics, ads or trackers.";
+"about.links.title" = "Links";
+"about.link.source.title" = "Source code";
+"about.link.source.subtitle" = "github.com/sardina-gpu/SkyWarp";
+"about.link.issues.title" = "Report an issue";
+"about.link.issues.subtitle" = "Bugs and feature requests on GitHub";
+"about.link.wireguard.title" = "WireGuard";
+"about.link.wireguard.subtitle" = "The modern, fast VPN protocol behind the tunnel";
+"about.link.cloudflare.title" = "Cloudflare WARP";
+"about.link.cloudflare.subtitle" = "Learn more about 1.1.1.1 and WARP";
+"about.legal.title" = "Legal";
+"about.legal.body" = "SkyWarp is an independent project and is not affiliated with, endorsed by or sponsored by Cloudflare, Inc. or the WireGuard project. Cloudflare, WARP and 1.1.1.1 are trademarks of Cloudflare, Inc. Use of the WARP service is subject to Cloudflare's terms.";
+"about.legal.license" = "Read the MIT license";
+
+/* Account */
+"account.eyebrow" = "Account";
+"account.title" = "Your WARP device";
+"account.subtitle" = "Manage the device registered with Cloudflare WARP, rename it or apply a WARP+ / Unlimited license.";
+"account.tier.free" = "Free";
+"account.device.id" = "Device ID %@";
+"account.fact.created" = "Created";
+"account.fact.address" = "WARP address";
+"account.usage.title" = "WARP+ data used";
+"account.usage.value" = "%@ of %@";
+"account.refresh" = "Refresh from Cloudflare";
+"account.name.title" = "Device name";
+"account.name.subtitle" = "Shown in the official 1.1.1.1 app and on your Cloudflare account.";
+"account.name.placeholder" = "Device name";
+"account.name.save" = "Save name";
+"account.license.title" = "WARP+ license";
+"account.license.subtitle.premium" = "WARP+ / Unlimited is active on this device.";
+"account.license.subtitle.free" = "Apply a 26-character license key to unlock WARP+ on this device.";
+"account.license.placeholder" = "XXXXXXXX-XXXXXXXX-XXXXXXXX";
+"account.license.apply" = "Apply license";
+"account.license.hint" = "License keys are tied to a single device. Applying a key here activates it for this registration only.";
+"account.license.active" = "WARP+ active";
+"account.empty.title" = "No device registered yet";
+"account.empty.body" = "Register a new WARP device without connecting. The registration is created automatically on first connect, or right now with the button below.";
+"account.empty.action" = "Register device";
+"account.danger.title" = "Reset registration";
+"account.danger.subtitle" = "Deletes the device on Cloudflare, removes the VPN configuration and clears all local data.";
+"account.danger.action" = "Reset device";
+
+/* Common */
+"common.cancel" = "Cancel";
+"common.clear" = "Clear";
+"common.close" = "Close";
+"common.progress" = "Progress";
+"common.retry" = "Retry";
+
+/* Connect */
+"connect.tagline" = "Private internet, simply on";
+"connect.tier.free" = "WARP Free";
+"connect.status.a11y" = "Status: %@";
+"status.disconnected" = "Disconnected";
+"status.connecting" = "Connecting";
+"status.connected" = "Connected";
+"status.disconnecting" = "Disconnecting";
+"status.reasserting" = "Reconnecting";
+"status.registering" = "Registering";
+"connect.headline.idle" = "Ready when you are";
+"connect.headline.registering" = "Setting up your device…";
+"connect.headline.connecting" = "Opening the tunnel…";
+"connect.headline.connected" = "You're protected";
+"connect.headline.disconnecting" = "Closing the tunnel…";
+"connect.caption.idle" = "Tap the bloom to route your traffic through Cloudflare WARP over WireGuard.";
+"connect.caption.registering" = "Creating a WARP registration and a fresh WireGuard key pair.";
+"connect.caption.connecting" = "Negotiating a WireGuard handshake with the nearest Cloudflare edge.";
+"connect.caption.connected" = "All traffic is encrypted with WireGuard and routed through Cloudflare WARP.";
+"connect.caption.disconnecting" = "Restoring your direct connection.";
+"connect.error.title" = "Couldn't connect";
+"connect.orb.a11y.idle" = "Connect to SkyWarp";
+"connect.orb.a11y.registering" = "Registering a new device";
+"connect.orb.a11y.connecting" = "Connecting to SkyWarp";
+"connect.orb.a11y.connected" = "Connected to SkyWarp";
+"connect.orb.a11y.disconnecting" = "Disconnecting from SkyWarp";
+"connect.orb.hint.connect" = "Double-tap to connect";
+"connect.orb.hint.disconnect" = "Double-tap to disconnect";
+"connect.stats.received" = "Received";
+"connect.stats.sent" = "Sent";
+"connect.stats.uptime" = "Uptime";
+"connect.info.title" = "What the internet sees";
+"connect.info.refresh" = "Check connection";
+"connect.info.checking" = "Checking your exit IP through 1.1.1.1…";
+"connect.info.ip" = "Exit IP";
+"connect.info.location" = "Location";
+"connect.info.warp" = "WARP";
+"connect.info.warpOn" = "Active";
+"connect.info.warpOff" = "Not detected";
+"connect.tips.title" = "How it works";
+"connect.tips.protocol.title" = "WireGuard inside";
+"connect.tips.protocol.text" = "A lean, audited protocol with modern cryptography — fast to connect, light on battery.";
+"connect.tips.setup.title" = "Zero setup";
+"connect.tips.setup.text" = "The first tap registers a free WARP device and creates its keys. Nothing to sign up for.";
+"connect.tips.keys.title" = "Keys stay on device";
+"connect.tips.keys.text" = "Your WARP token and WireGuard private key are kept in the iOS Keychain and never sent anywhere except to Cloudflare.";
+
+/* Reset dialog */
+"dialog.reset.title" = "Reset device registration?";
+"dialog.reset.message" = "This deletes the WARP device on Cloudflare, removes the VPN configuration from iOS Settings and clears the local profile. Your next connection registers a brand new device and gets a new WARP address. A WARP+ license stays tied to the old device and cannot be moved back.";
+"dialog.reset.confirm" = "Reset device";
+
+/* Diagnostics */
+"diagnostics.title" = "Diagnostics";
+"diagnostics.subtitle" = "Inspect the exit path, live tunnel counters and logs.";
+"diagnostics.trace.title" = "Connection trace";
+"diagnostics.trace.subtitle" = "Result of https://1.1.1.1/cdn-cgi/trace — what Cloudflare sees for this device right now.";
+"diagnostics.trace.refresh" = "Run check";
+"diagnostics.trace.idle" = "Tap the refresh button to run the check.";
+"diagnostics.trace.ip" = "Visible IP";
+"diagnostics.trace.location" = "Edge location";
+"diagnostics.trace.warp" = "WARP status";
+"diagnostics.trace.checked" = "Last checked";
+"diagnostics.stats.title" = "Tunnel counters";
+"diagnostics.stats.subtitle" = "Reported by the packet tunnel extension.";
+"diagnostics.stats.interface" = "Interface";
+"diagnostics.stats.handshake" = "Last handshake";
+"diagnostics.stats.handshake.none" = "No handshake yet";
+"diagnostics.stats.uptime" = "Tunnel uptime";
+"diagnostics.stats.transfer" = "Transfer";
+"diagnostics.logs.title" = "Logs";
+"diagnostics.logs.count" = "%ld entries";
+"diagnostics.logs.empty.title" = "No log entries";
+"diagnostics.logs.empty.message" = "Connection steps and tunnel messages will appear here.";
+"diagnostics.logs.copy" = "Copy logs";
+"diagnostics.logs.refresh" = "Refresh logs";
+"diagnostics.logs.clear" = "Clear logs";
+
+/* Endpoint picker */
+"endpoint.title" = "Endpoint";
+"endpoint.subtitle" = "Choose which Cloudflare edge the WireGuard tunnel connects to.";
+"endpoint.current.label" = "Currently resolved";
+"endpoint.apiHost" = "Cloudflare API returned: %@";
+"endpoint.auto.name" = "Automatic";
+"endpoint.auto.subtitle" = "Use the host returned by the WARP API";
+"endpoint.auto.subtitleWithHost" = "Uses the API host: %@";
+"endpoint.preset.subtitle" = "Cloudflare anycast edge · UDP 2408";
+"endpoint.footer" = "If the automatic hostname is blocked or resolves slowly on your network, pick one of the fixed anycast addresses. Changes apply on the next connection.";
+"endpoint.notice.reconnect" = "Endpoint saved. Reconnect to apply it.";
+
+/* Errors */
+"error.connectFailed" = "The tunnel stopped before it finished connecting. Check your network and try again.";
+"error.connectTimeout" = "The tunnel did not connect within 30 seconds. Try again or pick another endpoint in Settings.";
+"error.incompleteAccount" = "Cloudflare returned an account response SkyWarp could not read.";
+"error.incompleteRegistration" = "Cloudflare returned an incomplete registration (missing peer key or address).";
+"error.invalidRequest" = "Couldn't build the request. Please try again.";
+"error.invalidResponse" = "Unexpected response: %@";
+"error.keyGeneration" = "Couldn't generate WireGuard keys on this device.";
+"error.keychain" = "Keychain error %d";
+"error.network" = "Network error: %@";
+"error.notHTTP" = "The server response was not HTTP.";
+"error.serverStatus" = "Cloudflare returned HTTP %ld.";
+"error.serverWithCode" = "Cloudflare error %ld: %@";
+"error.serverWithMessage" = "Cloudflare replied %ld: %@";
+"error.sessionUnavailable" = "The VPN session is not available yet. Wait a moment and try again.";
+"error.traceBadResponse" = "Couldn't read the response from 1.1.1.1.";
+"error.vpnStart" = "Couldn't start the VPN: %@";
+
+/* Export */
+"export.title" = "Export WireGuard config";
+"export.subtitle" = "Use the same WARP registration in any WireGuard client.";
+"export.warning.title" = "Contains your private key";
+"export.warning.body" = "Anyone with this text can use your WARP registration. Don't share it, paste it into chats or commit it to a repository. Reset the device if it leaks.";
+"export.share" = "Share configuration";
+"export.share.hint" = "Opens the system share sheet with the wg-quick text.";
+"export.copy" = "Copy to clipboard";
+"export.footer" = "You can import this text with the official WireGuard app (Add tunnel → Create from QR code / file) or use it with wg-quick on a computer.";
+"export.empty.title" = "Nothing to export yet";
+"export.empty.message" = "Connect once or register a device in the Account tab, then come back here.";
+
+/* Logs */
+"log.accountFetchAfterLicenseFailed" = "Account refresh after applying the license failed: %@";
+"log.accountRefreshFailed" = "Account refresh failed: %@";
+"log.accountRefreshed" = "Account refreshed from Cloudflare";
+"log.applyingLicense" = "Applying WARP+ license…";
+"log.connecting" = "Connecting…";
+"log.deviceDeleteWarning" = "Couldn't delete the device on Cloudflare: %@";
+"log.deviceDeleted" = "Device deleted on Cloudflare";
+"log.disconnecting" = "Disconnecting…";
+"log.enableWarpWarning" = "Couldn't mark the registration as WARP enabled: %@";
+"log.endpoint" = "Endpoint: %@";
+"log.generatingKeys" = "Generating WireGuard keys…";
+"log.licenseActivated" = "WARP+ license activated";
+"log.licenseFailed" = "License could not be applied: %@";
+"log.nameUpdateFailed" = "Device name update failed: %@";
+"log.nameUpdated" = "Device renamed to \"%@\"";
+"log.profileSaveFailed" = "Couldn't save the profile: %@";
+"log.registered" = "Registered device %@";
+"log.registrationCleared" = "Local registration cleared";
+"log.registrationFailed" = "Registration failed: %@";
+"log.startFailed" = "Tunnel start failed: %@";
+"log.stateConnected" = "Tunnel connected";
+"log.stateConnecting" = "Tunnel is connecting…";
+"log.stateDisconnected" = "Tunnel disconnected";
+"log.stateReasserting" = "Tunnel is reconnecting…";
+"log.traceFailed" = "Connection check failed: %@";
+"log.traceResult" = "Trace: IP %@, WARP %@";
+"log.tunnelStoppedUnexpectedly" = "Tunnel stopped unexpectedly";
+
+/* Notices */
+"notice.accountRefreshed" = "Account refreshed";
+"notice.configCopied" = "Configuration copied — keep it private";
+"notice.deviceReset" = "Device reset. A new one will be registered on the next connection.";
+"notice.licenseActivated" = "WARP+ activated on this device";
+"notice.licenseEmpty" = "Enter a license key first";
+"notice.licensePending" = "License sent, but Cloudflare hasn't confirmed WARP+ yet. Tap refresh in a moment.";
+"notice.logsCopied" = "Logs copied";
+"notice.nameEmpty" = "Device name can't be empty";
+"notice.nameSaved" = "Device name saved";
+"notice.nameTooLong" = "Device name is too long (48 characters max)";
+"notice.registered" = "New WARP device registered";
+
+/* Onboarding */
+"onboarding.skip" = "Skip";
+"onboarding.back" = "Back";
+"onboarding.next" = "Next";
+"onboarding.start" = "Start using SkyWarp";
+"onboarding.pageA11y" = "Page %ld of %ld";
+"onboarding.p1.eyebrow" = "Welcome to SkyWarp";
+"onboarding.p1.title" = "Fast, private internet.";
+"onboarding.p1.body" = "SkyWarp is an open-source iOS client for Cloudflare WARP. One expressive tap encrypts your traffic and sends it through Cloudflare's global network.";
+"onboarding.p1.b1" = "Built on WireGuard — modern, fast, audited";
+"onboarding.p1.b2" = "Material 3 Expressive interface with light, dark and system themes";
+"onboarding.p1.b3" = "Free WARP tier included; WARP+ license keys supported";
+"onboarding.p2.eyebrow" = "One tap";
+"onboarding.p2.title" = "Connect at the speed of thought.";
+"onboarding.p2.body" = "No accounts, no forms. The first time you connect, SkyWarp registers a free WARP device for you and generates its WireGuard keys on-device.";
+"onboarding.p2.b1" = "A fresh device registration and key pair in seconds";
+"onboarding.p2.b2" = "Live counters for traffic, uptime and your exit IP";
+"onboarding.p2.b3" = "A WARP+ Unlimited license can be applied later in Account";
+"onboarding.p3.eyebrow" = "Honest privacy";
+"onboarding.p3.title" = "What WARP does — and doesn't do.";
+"onboarding.p3.body" = "WARP encrypts the connection between your device and Cloudflare's nearest data centre. It is not a tool for anonymity: websites still see the Cloudflare egress IP, and Cloudflare can see your traffic metadata.";
+"onboarding.p3.b1" = "Your token and private key stay in the iOS Keychain";
+"onboarding.p3.b2" = "No analytics, ads or third-party SDKs";
+"onboarding.p3.b3" = "Open source under the MIT license — audit every line";
+
+/* Settings */
+"settings.eyebrow" = "Settings";
+"settings.title" = "Make it yours";
+"settings.subtitle" = "Appearance, tunnel preferences and diagnostic tools.";
+"settings.appearance.title" = "Appearance";
+"settings.appearance.subtitle" = "The Material 3 palette follows your choice below.";
+"settings.appearance.system" = "System";
+"settings.appearance.light" = "Light";
+"settings.appearance.dark" = "Dark";
+"settings.connection.title" = "Connection";
+"settings.connection.subtitle" = "Where and how the WireGuard tunnel connects.";
+"settings.endpoint.title" = "Endpoint";
+"settings.endpoint.current" = "Current: %@";
+"settings.ipv6.title" = "Route IPv6";
+"settings.ipv6.subtitle" = "Use the IPv6 WARP address from the registration and route ::/0 through the tunnel. Turn off if your network has broken IPv6.";
+"settings.tools.title" = "Tools";
+"settings.tools.subtitle" = "Inspect the tunnel and move your configuration.";
+"settings.diagnostics.title" = "Diagnostics";
+"settings.diagnostics.subtitle" = "Exit IP trace, counters and logs";
+"settings.export.title" = "Export WireGuard config";
+"settings.export.subtitle" = "Copy or share a wg-quick profile";
+"settings.export.subtitle.locked" = "Available after the first registration";
+"settings.about.section" = "About";
+"settings.about.title" = "About SkyWarp";
+"settings.about.subtitle" = "Version, credits and legal notes";
+"settings.source.title" = "Source code";
+"settings.source.subtitle" = "github.com/sardina-gpu/SkyWarp";
+"settings.disclaimer" = "SkyWarp is an unofficial open-source client and is not affiliated with Cloudflare, Inc. Cloudflare WARP, WARP+ and 1.1.1.1 are trademarks of Cloudflare, Inc.";
+
+/* Tabs */
+"tab.connect" = "Connect";
+"tab.account" = "Account";
+"tab.settings" = "Settings";

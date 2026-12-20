@@ -1,0 +1,275 @@
+/* About */
+"about.title" = "О приложении";
+"about.tagline" = "Открытый клиент Cloudflare WARP для iOS в дизайне Material 3 Expressive.";
+"about.description.title" = "Что такое SkyWarp?";
+"about.description.body" = "SkyWarp подключает iPhone или iPad к Cloudflare WARP по протоколу WireGuard. Приложение регистрирует устройство через тот же потребительский API WARP, что и официальное приложение 1.1.1.1, и передаёт готовый туннель расширению Network Extension внутри приложения.";
+"about.description.privacy" = "Токен регистрации и приватный ключ WireGuard не покидают устройство: они хранятся в связке ключей iOS, а приватный ключ передаётся только расширению туннеля. В SkyWarp нет аналитики, рекламы и трекеров.";
+"about.links.title" = "Ссылки";
+"about.link.source.title" = "Исходный код";
+"about.link.source.subtitle" = "github.com/sardina-gpu/SkyWarp";
+"about.link.issues.title" = "Сообщить о проблеме";
+"about.link.issues.subtitle" = "Ошибки и пожелания на GitHub";
+"about.link.wireguard.title" = "WireGuard";
+"about.link.wireguard.subtitle" = "Современный быстрый VPN-протокол, на котором работает туннель";
+"about.link.cloudflare.title" = "Cloudflare WARP";
+"about.link.cloudflare.subtitle" = "Подробнее о 1.1.1.1 и WARP";
+"about.legal.title" = "Правовая информация";
+"about.legal.body" = "SkyWarp — независимый проект, не связанный с Cloudflare, Inc. и проектом WireGuard, не одобренный и не спонсируемый ими. «Cloudflare», «WARP» и «1.1.1.1» — товарные знаки Cloudflare, Inc. Использование сервиса WARP регулируется условиями Cloudflare.";
+"about.legal.license" = "Открыть лицензию MIT";
+
+/* Account */
+"account.eyebrow" = "Аккаунт";
+"account.title" = "Ваше устройство WARP";
+"account.subtitle" = "Управляйте устройством, зарегистрированным в Cloudflare WARP: переименуйте его или активируйте лицензию WARP+ / Unlimited.";
+"account.tier.free" = "Бесплатно";
+"account.device.id" = "ID устройства %@";
+"account.fact.created" = "Создано";
+"account.fact.address" = "Адрес WARP";
+"account.usage.title" = "Использовано данных WARP+";
+"account.usage.value" = "%@ из %@";
+"account.refresh" = "Обновить из Cloudflare";
+"account.name.title" = "Имя устройства";
+"account.name.subtitle" = "Отображается в официальном приложении 1.1.1.1 и в аккаунте Cloudflare.";
+"account.name.placeholder" = "Имя устройства";
+"account.name.save" = "Сохранить имя";
+"account.license.title" = "Лицензия WARP+";
+"account.license.subtitle.premium" = "WARP+ / Unlimited активен на этом устройстве.";
+"account.license.subtitle.free" = "Введите 26-значный лицензионный ключ, чтобы включить WARP+ на этом устройстве.";
+"account.license.placeholder" = "XXXXXXXX-XXXXXXXX-XXXXXXXX";
+"account.license.apply" = "Активировать лицензию";
+"account.license.hint" = "Лицензионный ключ привязывается к одному устройству. Активация здесь сработает только для этой регистрации.";
+"account.license.active" = "WARP+ активен";
+"account.empty.title" = "Устройство ещё не зарегистрировано";
+"account.empty.body" = "Зарегистрируйте новое устройство WARP, не подключаясь к VPN. Регистрация создаётся автоматически при первом подключении или прямо сейчас по кнопке ниже.";
+"account.empty.action" = "Зарегистрировать устройство";
+"account.danger.title" = "Сброс регистрации";
+"account.danger.subtitle" = "Удаляет устройство в Cloudflare, убирает VPN-конфигурацию из настроек iOS и очищает все локальные данные.";
+"account.danger.action" = "Сбросить устройство";
+
+/* Common */
+"common.cancel" = "Отмена";
+"common.clear" = "Очистить";
+"common.close" = "Закрыть";
+"common.progress" = "Прогресс";
+"common.retry" = "Повторить";
+
+/* Connect */
+"connect.tagline" = "Приватный интернет — в одно касание";
+"connect.tier.free" = "WARP Free";
+"connect.status.a11y" = "Статус: %@";
+"status.disconnected" = "Отключено";
+"status.connecting" = "Подключение";
+"status.connected" = "Подключено";
+"status.disconnecting" = "Отключение";
+"status.reasserting" = "Переподключение";
+"status.registering" = "Регистрация";
+"connect.headline.idle" = "Готовы, когда вы готовы";
+"connect.headline.registering" = "Настраиваем устройство…";
+"connect.headline.connecting" = "Открываем туннель…";
+"connect.headline.connected" = "Вы под защитой";
+"connect.headline.disconnecting" = "Закрываем туннель…";
+"connect.caption.idle" = "Нажмите на сферу, чтобы направить трафик через Cloudflare WARP по WireGuard.";
+"connect.caption.registering" = "Создаём регистрацию WARP и новую пару ключей WireGuard.";
+"connect.caption.connecting" = "Выполняем рукопожатие WireGuard с ближайшим узлом Cloudflare.";
+"connect.caption.connected" = "Весь трафик шифруется WireGuard и проходит через Cloudflare WARP.";
+"connect.caption.disconnecting" = "Возвращаем прямое подключение.";
+"connect.error.title" = "Не удалось подключиться";
+"connect.orb.a11y.idle" = "Подключиться к SkyWarp";
+"connect.orb.a11y.registering" = "Регистрация нового устройства";
+"connect.orb.a11y.connecting" = "Подключение к SkyWarp";
+"connect.orb.a11y.connected" = "SkyWarp подключён";
+"connect.orb.a11y.disconnecting" = "Отключение от SkyWarp";
+"connect.orb.hint.connect" = "Дважды коснитесь, чтобы подключиться";
+"connect.orb.hint.disconnect" = "Дважды коснитесь, чтобы отключиться";
+"connect.stats.received" = "Получено";
+"connect.stats.sent" = "Отправлено";
+"connect.stats.uptime" = "Время работы";
+"connect.info.title" = "Что видит интернет";
+"connect.info.refresh" = "Проверить соединение";
+"connect.info.checking" = "Проверяем ваш внешний IP через 1.1.1.1…";
+"connect.info.ip" = "Внешний IP";
+"connect.info.location" = "Расположение";
+"connect.info.warp" = "WARP";
+"connect.info.warpOn" = "Активен";
+"connect.info.warpOff" = "Не обнаружен";
+"connect.tips.title" = "Как это работает";
+"connect.tips.protocol.title" = "Внутри — WireGuard";
+"connect.tips.protocol.text" = "Лёгкий проверенный протокол с современной криптографией: быстрое подключение и минимальный расход батареи.";
+"connect.tips.setup.title" = "Без настройки";
+"connect.tips.setup.text" = "Первое нажатие регистрирует бесплатное устройство WARP и создаёт ключи. Регистрироваться нигде не нужно.";
+"connect.tips.keys.title" = "Ключи остаются на устройстве";
+"connect.tips.keys.text" = "Токен WARP и приватный ключ WireGuard хранятся в связке ключей iOS и никуда не отправляются, кроме Cloudflare.";
+
+/* Reset dialog */
+"dialog.reset.title" = "Сбросить регистрацию устройства?";
+"dialog.reset.message" = "Устройство WARP будет удалено в Cloudflare, VPN-конфигурация исчезнет из настроек iOS, а локальный профиль очистится. При следующем подключении SkyWarp зарегистрирует новое устройство и получит новый адрес WARP. Лицензия WARP+ остаётся привязанной к старому устройству, и вернуть её нельзя.";
+"dialog.reset.confirm" = "Сбросить устройство";
+
+/* Diagnostics */
+"diagnostics.title" = "Диагностика";
+"diagnostics.subtitle" = "Проверьте внешний адрес, счётчики туннеля и журналы.";
+"diagnostics.trace.title" = "Проверка соединения";
+"diagnostics.trace.subtitle" = "Ответ https://1.1.1.1/cdn-cgi/trace — что Cloudflare видит для этого устройства прямо сейчас.";
+"diagnostics.trace.refresh" = "Запустить проверку";
+"diagnostics.trace.idle" = "Нажмите кнопку обновления, чтобы запустить проверку.";
+"diagnostics.trace.ip" = "Видимый IP";
+"diagnostics.trace.location" = "Узел Cloudflare";
+"diagnostics.trace.warp" = "Статус WARP";
+"diagnostics.trace.checked" = "Последняя проверка";
+"diagnostics.stats.title" = "Счётчики туннеля";
+"diagnostics.stats.subtitle" = "Данные от расширения пакетного туннеля.";
+"diagnostics.stats.interface" = "Интерфейс";
+"diagnostics.stats.handshake" = "Последнее рукопожатие";
+"diagnostics.stats.handshake.none" = "Рукопожатий ещё не было";
+"diagnostics.stats.uptime" = "Время работы туннеля";
+"diagnostics.stats.transfer" = "Трафик";
+"diagnostics.logs.title" = "Журнал";
+"diagnostics.logs.count" = "Записей: %ld";
+"diagnostics.logs.empty.title" = "Записей пока нет";
+"diagnostics.logs.empty.message" = "Здесь появятся шаги подключения и сообщения туннеля.";
+"diagnostics.logs.copy" = "Скопировать журнал";
+"diagnostics.logs.refresh" = "Обновить журнал";
+"diagnostics.logs.clear" = "Очистить журнал";
+
+/* Endpoint picker */
+"endpoint.title" = "Точка входа";
+"endpoint.subtitle" = "Выберите узел Cloudflare, к которому подключается туннель WireGuard.";
+"endpoint.current.label" = "Сейчас используется";
+"endpoint.apiHost" = "API Cloudflare вернул: %@";
+"endpoint.auto.name" = "Автоматически";
+"endpoint.auto.subtitle" = "Использовать адрес, который вернул API WARP";
+"endpoint.auto.subtitleWithHost" = "Используется адрес из API: %@";
+"endpoint.preset.subtitle" = "Anycast-узел Cloudflare · UDP 2408";
+"endpoint.footer" = "Если автоматический адрес блокируется или медленно определяется в вашей сети, выберите фиксированный anycast-адрес. Изменения применятся при следующем подключении.";
+"endpoint.notice.reconnect" = "Точка входа сохранена. Переподключитесь, чтобы применить её.";
+
+/* Errors */
+"error.connectFailed" = "Туннель остановился, не завершив подключение. Проверьте сеть и попробуйте снова.";
+"error.connectTimeout" = "Туннель не подключился за 30 секунд. Попробуйте снова или выберите другую точку входа в настройках.";
+"error.incompleteAccount" = "Cloudflare вернул ответ аккаунта, который SkyWarp не смог разобрать.";
+"error.incompleteRegistration" = "Cloudflare вернул неполную регистрацию (нет ключа пира или адреса).";
+"error.invalidRequest" = "Не удалось собрать запрос. Попробуйте ещё раз.";
+"error.invalidResponse" = "Неожиданный ответ: %@";
+"error.keyGeneration" = "Не удалось сгенерировать ключи WireGuard на этом устройстве.";
+"error.keychain" = "Ошибка связки ключей %d";
+"error.network" = "Сетевая ошибка: %@";
+"error.notHTTP" = "Ответ сервера не является HTTP-ответом.";
+"error.serverStatus" = "Cloudflare вернул HTTP %ld.";
+"error.serverWithCode" = "Ошибка Cloudflare %ld: %@";
+"error.serverWithMessage" = "Cloudflare ответил %ld: %@";
+"error.sessionUnavailable" = "VPN-сессия ещё недоступна. Подождите немного и попробуйте снова.";
+"error.traceBadResponse" = "Не удалось прочитать ответ от 1.1.1.1.";
+"error.vpnStart" = "Не удалось запустить VPN: %@";
+
+/* Export */
+"export.title" = "Экспорт конфигурации WireGuard";
+"export.subtitle" = "Используйте ту же регистрацию WARP в любом клиенте WireGuard.";
+"export.warning.title" = "Содержит приватный ключ";
+"export.warning.body" = "Любой, у кого есть этот текст, сможет пользоваться вашей регистрацией WARP. Не пересылайте его, не вставляйте в чаты и не добавляйте в репозитории. Если текст утёк — сбросьте устройство.";
+"export.share" = "Поделиться конфигурацией";
+"export.share.hint" = "Открывает системное меню «Поделиться» с текстом wg-quick.";
+"export.copy" = "Скопировать в буфер";
+"export.footer" = "Этот текст можно импортировать в официальное приложение WireGuard (Добавить туннель → Создать из QR-кода / файла) или использовать с wg-quick на компьютере.";
+"export.empty.title" = "Пока нечего экспортировать";
+"export.empty.message" = "Подключитесь один раз или зарегистрируйте устройство во вкладке «Аккаунт», а затем вернитесь сюда.";
+
+/* Logs */
+"log.accountFetchAfterLicenseFailed" = "Не удалось обновить аккаунт после активации лицензии: %@";
+"log.accountRefreshFailed" = "Не удалось обновить аккаунт: %@";
+"log.accountRefreshed" = "Аккаунт обновлён из Cloudflare";
+"log.applyingLicense" = "Активируем лицензию WARP+…";
+"log.connecting" = "Подключение…";
+"log.deviceDeleteWarning" = "Не удалось удалить устройство в Cloudflare: %@";
+"log.deviceDeleted" = "Устройство удалено в Cloudflare";
+"log.disconnecting" = "Отключение…";
+"log.enableWarpWarning" = "Не удалось пометить регистрацию как WARP enabled: %@";
+"log.endpoint" = "Точка входа: %@";
+"log.generatingKeys" = "Генерируем ключи WireGuard…";
+"log.licenseActivated" = "Лицензия WARP+ активирована";
+"log.licenseFailed" = "Не удалось применить лицензию: %@";
+"log.nameUpdateFailed" = "Не удалось обновить имя устройства: %@";
+"log.nameUpdated" = "Устройство переименовано в «%@»";
+"log.profileSaveFailed" = "Не удалось сохранить профиль: %@";
+"log.registered" = "Зарегистрировано устройство %@";
+"log.registrationCleared" = "Локальная регистрация очищена";
+"log.registrationFailed" = "Ошибка регистрации: %@";
+"log.startFailed" = "Не удалось запустить туннель: %@";
+"log.stateConnected" = "Туннель подключён";
+"log.stateConnecting" = "Туннель подключается…";
+"log.stateDisconnected" = "Туннель отключён";
+"log.stateReasserting" = "Туннель переподключается…";
+"log.traceFailed" = "Проверка соединения не удалась: %@";
+"log.traceResult" = "Проверка: IP %@, WARP %@";
+"log.tunnelStoppedUnexpectedly" = "Туннель неожиданно остановлен";
+
+/* Notices */
+"notice.accountRefreshed" = "Аккаунт обновлён";
+"notice.configCopied" = "Конфигурация скопирована — храните её в тайне";
+"notice.deviceReset" = "Устройство сброшено. Новое будет зарегистрировано при следующем подключении.";
+"notice.licenseActivated" = "WARP+ активирован на этом устройстве";
+"notice.licenseEmpty" = "Сначала введите лицензионный ключ";
+"notice.licensePending" = "Ключ отправлен, но Cloudflare пока не подтвердил WARP+. Нажмите «Обновить» чуть позже.";
+"notice.logsCopied" = "Журнал скопирован";
+"notice.nameEmpty" = "Имя устройства не может быть пустым";
+"notice.nameSaved" = "Имя устройства сохранено";
+"notice.nameTooLong" = "Слишком длинное имя (максимум 48 символов)";
+"notice.registered" = "Новое устройство WARP зарегистрировано";
+
+/* Onboarding */
+"onboarding.skip" = "Пропустить";
+"onboarding.back" = "Назад";
+"onboarding.next" = "Далее";
+"onboarding.start" = "Начать пользоваться";
+"onboarding.pageA11y" = "Страница %ld из %ld";
+"onboarding.p1.eyebrow" = "Добро пожаловать в SkyWarp";
+"onboarding.p1.title" = "Быстрый и приватный интернет.";
+"onboarding.p1.body" = "SkyWarp — открытый iOS-клиент Cloudflare WARP. Одно выразительное касание шифрует трафик и направляет его через глобальную сеть Cloudflare.";
+"onboarding.p1.b1" = "Работает на WireGuard — современном, быстром и проверенном протоколе";
+"onboarding.p1.b2" = "Интерфейс Material 3 Expressive со светлой, тёмной и системной темой";
+"onboarding.p1.b3" = "Бесплатный тариф WARP включён; поддерживаются лицензионные ключи WARP+";
+"onboarding.p2.eyebrow" = "Одно касание";
+"onboarding.p2.title" = "Подключение на скорости мысли.";
+"onboarding.p2.body" = "Никаких аккаунтов и форм. При первом подключении SkyWarp сам регистрирует бесплатное устройство WARP и создаёт ключи WireGuard на устройстве.";
+"onboarding.p2.b1" = "Новая регистрация устройства и пара ключей за секунды";
+"onboarding.p2.b2" = "Счётчики трафика, времени работы и внешний IP в реальном времени";
+"onboarding.p2.b3" = "Лицензию WARP+ Unlimited можно активировать позже во вкладке «Аккаунт»";
+"onboarding.p3.eyebrow" = "Честно о приватности";
+"onboarding.p3.title" = "Что WARP делает — и чего не делает.";
+"onboarding.p3.body" = "WARP шифрует соединение между вашим устройством и ближайшим центром данных Cloudflare. Это не инструмент анонимности: сайты по-прежнему видят исходящий IP Cloudflare, а Cloudflare видит метаданные вашего трафика.";
+"onboarding.p3.b1" = "Токен и приватный ключ хранятся в связке ключей iOS";
+"onboarding.p3.b2" = "Никакой аналитики, рекламы и сторонних SDK";
+"onboarding.p3.b3" = "Открытый исходный код под лицензией MIT — можно проверить каждую строку";
+
+/* Settings */
+"settings.eyebrow" = "Настройки";
+"settings.title" = "Сделайте по-своему";
+"settings.subtitle" = "Оформление, параметры туннеля и инструменты диагностики.";
+"settings.appearance.title" = "Оформление";
+"settings.appearance.subtitle" = "Палитра Material 3 следует выбранной теме.";
+"settings.appearance.system" = "Системная";
+"settings.appearance.light" = "Светлая";
+"settings.appearance.dark" = "Тёмная";
+"settings.connection.title" = "Подключение";
+"settings.connection.subtitle" = "Куда и как подключается туннель WireGuard.";
+"settings.endpoint.title" = "Точка входа";
+"settings.endpoint.current" = "Сейчас: %@";
+"settings.ipv6.title" = "Маршрутизировать IPv6";
+"settings.ipv6.subtitle" = "Использовать IPv6-адрес WARP из регистрации и направлять ::/0 в туннель. Отключите, если в вашей сети сломан IPv6.";
+"settings.tools.title" = "Инструменты";
+"settings.tools.subtitle" = "Проверка туннеля и перенос конфигурации.";
+"settings.diagnostics.title" = "Диагностика";
+"settings.diagnostics.subtitle" = "Внешний IP, счётчики и журналы";
+"settings.export.title" = "Экспорт конфигурации WireGuard";
+"settings.export.subtitle" = "Скопировать или отправить профиль wg-quick";
+"settings.export.subtitle.locked" = "Доступно после первой регистрации";
+"settings.about.section" = "О приложении";
+"settings.about.title" = "О SkyWarp";
+"settings.about.subtitle" = "Версия, ссылки и правовая информация";
+"settings.source.title" = "Исходный код";
+"settings.source.subtitle" = "github.com/sardina-gpu/SkyWarp";
+"settings.disclaimer" = "SkyWarp — неофициальный открытый клиент, не связанный с Cloudflare, Inc. Cloudflare WARP, WARP+ и 1.1.1.1 — товарные знаки Cloudflare, Inc.";
+
+/* Tabs */
+"tab.connect" = "Подключение";
+"tab.account" = "Аккаунт";
+"tab.settings" = "Настройки";

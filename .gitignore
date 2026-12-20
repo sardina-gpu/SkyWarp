@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+*.xcuserstate
+
+# Generated during CI / local builds
+Vendor/wireguard-apple-src/
+Vendor/WireGuardGo/libwg-go.a
+Vendor/WireGuardGo/libwg-go.h
+Vendor/WireGuardGo/wireguard-go-version.h
+
+# Python
+__pycache__/
+*.pyc
+
+# Local coding-assistant tooling
+.agents/
+skills-lock.json
