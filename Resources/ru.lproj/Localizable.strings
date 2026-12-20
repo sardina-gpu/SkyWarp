@@ -63,6 +63,7 @@
 "status.disconnecting" = "Отключение";
 "status.reasserting" = "Переподключение";
 "status.registering" = "Регистрация";
+"status.external" = "Через WireGuard";
 "connect.headline.idle" = "Готовы, когда вы готовы";
 "connect.headline.registering" = "Настраиваем устройство…";
 "connect.headline.connecting" = "Открываем туннель…";
@@ -73,14 +74,18 @@
 "connect.caption.connecting" = "Выполняем рукопожатие WireGuard с ближайшим узлом Cloudflare.";
 "connect.caption.connected" = "Весь трафик шифруется WireGuard и проходит через Cloudflare WARP.";
 "connect.caption.disconnecting" = "Возвращаем прямое подключение.";
+"connect.headline.external" = "Подключение через WireGuard";
+"connect.caption.external" = "В этой сборке нет встроенного VPN-расширения. Нажмите на сферу, чтобы подготовить профиль WireGuard и открыть его в официальном приложении.";
 "connect.error.title" = "Не удалось подключиться";
 "connect.orb.a11y.idle" = "Подключиться к SkyWarp";
 "connect.orb.a11y.registering" = "Регистрация нового устройства";
 "connect.orb.a11y.connecting" = "Подключение к SkyWarp";
 "connect.orb.a11y.connected" = "SkyWarp подключён";
 "connect.orb.a11y.disconnecting" = "Отключение от SkyWarp";
+"connect.orb.a11y.external" = "Открыть конфигурацию WireGuard";
 "connect.orb.hint.connect" = "Дважды коснитесь, чтобы подключиться";
 "connect.orb.hint.disconnect" = "Дважды коснитесь, чтобы отключиться";
+"connect.orb.hint.external" = "Дважды коснитесь, чтобы при необходимости зарегистрировать устройство и экспортировать конфигурацию WireGuard";
 "connect.stats.received" = "Получено";
 "connect.stats.sent" = "Отправлено";
 "connect.stats.uptime" = "Время работы";
@@ -99,6 +104,9 @@
 "connect.tips.setup.text" = "Первое нажатие регистрирует бесплатное устройство WARP и создаёт ключи. Регистрироваться нигде не нужно.";
 "connect.tips.keys.title" = "Ключи остаются на устройстве";
 "connect.tips.keys.text" = "Токен WARP и приватный ключ WireGuard хранятся в связке ключей iOS и никуда не отправляются, кроме Cloudflare.";
+"connect.external.title" = "Туннель через WireGuard";
+"connect.external.body" = "Эта облегчённая сборка не может сама запускать VPN-расширение. Установите официальное приложение WireGuard из App Store, затем нажмите кнопку ниже, выберите WireGuard в меню «Поделиться» и разрешите VPN-конфигурации.";
+"connect.external.action" = "Открыть конфигурацию WireGuard";
 
 /* Reset dialog */
 "dialog.reset.title" = "Сбросить регистрацию устройства?";
@@ -152,6 +160,7 @@
 "error.invalidResponse" = "Неожиданный ответ: %@";
 "error.keyGeneration" = "Не удалось сгенерировать ключи WireGuard на этом устройстве.";
 "error.keychain" = "Ошибка связки ключей %d";
+"error.nativeTunnelUnavailable" = "В этой сборке встроенный туннель недоступен. Используйте конфигурацию WireGuard.";
 "error.network" = "Сетевая ошибка: %@";
 "error.notHTTP" = "Ответ сервера не является HTTP-ответом.";
 "error.serverStatus" = "Cloudflare вернул HTTP %ld.";
@@ -165,11 +174,11 @@
 "export.title" = "Экспорт конфигурации WireGuard";
 "export.subtitle" = "Используйте ту же регистрацию WARP в любом клиенте WireGuard.";
 "export.warning.title" = "Содержит приватный ключ";
-"export.warning.body" = "Любой, у кого есть этот текст, сможет пользоваться вашей регистрацией WARP. Не пересылайте его, не вставляйте в чаты и не добавляйте в репозитории. Если текст утёк — сбросьте устройство.";
-"export.share" = "Поделиться конфигурацией";
-"export.share.hint" = "Открывает системное меню «Поделиться» с текстом wg-quick.";
+"export.warning.body" = "Любой, у кого есть эта конфигурация, сможет пользоваться вашей регистрацией WARP. Не пересылайте её, не вставляйте в чаты и не добавляйте в репозитории. Если конфигурация утекла — сбросьте устройство.";
+"export.share" = "Открыть в WireGuard";
+"export.share.hint" = "Открывает системное меню «Поделиться» с файлом SkyWarp.conf. Выберите WireGuard, чтобы импортировать туннель.";
 "export.copy" = "Скопировать в буфер";
-"export.footer" = "Этот текст можно импортировать в официальное приложение WireGuard (Добавить туннель → Создать из QR-кода / файла) или использовать с wg-quick на компьютере.";
+"export.footer" = "Выберите WireGuard в меню «Поделиться», чтобы импортировать SkyWarp.conf (сначала установите официальное приложение WireGuard из App Store). После этого туннель работает внутри WireGuard, даже если сам SkyWarp установлен через SideStore. Файл также можно использовать с wg-quick на компьютере.";
 "export.empty.title" = "Пока нечего экспортировать";
 "export.empty.message" = "Подключитесь один раз или зарегистрируйте устройство во вкладке «Аккаунт», а затем вернитесь сюда.";
 
@@ -206,6 +215,7 @@
 "notice.accountRefreshed" = "Аккаунт обновлён";
 "notice.configCopied" = "Конфигурация скопирована — храните её в тайне";
 "notice.deviceReset" = "Устройство сброшено. Новое будет зарегистрировано при следующем подключении.";
+"notice.exportFailed" = "Не удалось подготовить файл конфигурации WireGuard";
 "notice.licenseActivated" = "WARP+ активирован на этом устройстве";
 "notice.licenseEmpty" = "Сначала введите лицензионный ключ";
 "notice.licensePending" = "Ключ отправлен, но Cloudflare пока не подтвердил WARP+. Нажмите «Обновить» чуть позже.";

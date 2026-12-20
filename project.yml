@@ -52,6 +52,35 @@ targets:
       - target: SkyWarpTunnel
         embed: true
 
+  SkyWarpLite:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/App
+        excludes:
+          - Info.plist
+          - SkyWarp.entitlements
+      - path: Sources/Shared
+      - path: Sources/Resources
+      - path: Resources/en.lproj
+        type: folder
+        buildPhase: resources
+      - path: Resources/ru.lproj
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.skywarp.app
+        PRODUCT_NAME: SkyWarp
+        INFOPLIST_FILE: Sources/App/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SWIFT_EMIT_LOC_STRINGS: NO
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SKYWARP_LITE"
+
   SkyWarpTunnel:
     type: app-extension
     platform: iOS
@@ -86,6 +115,18 @@ schemes:
       targets:
         SkyWarp: all
         SkyWarpTunnel: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+  SkyWarpLite:
+    build:
+      targets:
+        SkyWarpLite: all
     run:
       config: Debug
     profile:

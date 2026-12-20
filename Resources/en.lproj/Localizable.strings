@@ -63,6 +63,7 @@
 "status.disconnecting" = "Disconnecting";
 "status.reasserting" = "Reconnecting";
 "status.registering" = "Registering";
+"status.external" = "Via WireGuard";
 "connect.headline.idle" = "Ready when you are";
 "connect.headline.registering" = "Setting up your device…";
 "connect.headline.connecting" = "Opening the tunnel…";
@@ -73,14 +74,18 @@
 "connect.caption.connecting" = "Negotiating a WireGuard handshake with the nearest Cloudflare edge.";
 "connect.caption.connected" = "All traffic is encrypted with WireGuard and routed through Cloudflare WARP.";
 "connect.caption.disconnecting" = "Restoring your direct connection.";
+"connect.headline.external" = "Connect with WireGuard";
+"connect.caption.external" = "This build has no built-in VPN extension. Tap the orb to prepare a WireGuard profile and open it in the official app.";
 "connect.error.title" = "Couldn't connect";
 "connect.orb.a11y.idle" = "Connect to SkyWarp";
 "connect.orb.a11y.registering" = "Registering a new device";
 "connect.orb.a11y.connecting" = "Connecting to SkyWarp";
 "connect.orb.a11y.connected" = "Connected to SkyWarp";
 "connect.orb.a11y.disconnecting" = "Disconnecting from SkyWarp";
+"connect.orb.a11y.external" = "Open WireGuard configuration";
 "connect.orb.hint.connect" = "Double-tap to connect";
 "connect.orb.hint.disconnect" = "Double-tap to disconnect";
+"connect.orb.hint.external" = "Double-tap to register if needed and export the WireGuard configuration";
 "connect.stats.received" = "Received";
 "connect.stats.sent" = "Sent";
 "connect.stats.uptime" = "Uptime";
@@ -99,6 +104,9 @@
 "connect.tips.setup.text" = "The first tap registers a free WARP device and creates its keys. Nothing to sign up for.";
 "connect.tips.keys.title" = "Keys stay on device";
 "connect.tips.keys.text" = "Your WARP token and WireGuard private key are kept in the iOS Keychain and never sent anywhere except to Cloudflare.";
+"connect.external.title" = "Tunnel through WireGuard";
+"connect.external.body" = "This lite build cannot start a VPN extension by itself. Install the official WireGuard app from the App Store, then tap the button below, choose WireGuard in the share sheet and allow VPN configurations.";
+"connect.external.action" = "Open WireGuard configuration";
 
 /* Reset dialog */
 "dialog.reset.title" = "Reset device registration?";
@@ -152,6 +160,7 @@
 "error.invalidResponse" = "Unexpected response: %@";
 "error.keyGeneration" = "Couldn't generate WireGuard keys on this device.";
 "error.keychain" = "Keychain error %d";
+"error.nativeTunnelUnavailable" = "The built-in tunnel is not available in this build. Use the WireGuard configuration instead.";
 "error.network" = "Network error: %@";
 "error.notHTTP" = "The server response was not HTTP.";
 "error.serverStatus" = "Cloudflare returned HTTP %ld.";
@@ -165,11 +174,11 @@
 "export.title" = "Export WireGuard config";
 "export.subtitle" = "Use the same WARP registration in any WireGuard client.";
 "export.warning.title" = "Contains your private key";
-"export.warning.body" = "Anyone with this text can use your WARP registration. Don't share it, paste it into chats or commit it to a repository. Reset the device if it leaks.";
-"export.share" = "Share configuration";
-"export.share.hint" = "Opens the system share sheet with the wg-quick text.";
+"export.warning.body" = "Anyone with this configuration can use your WARP registration. Don't share it, paste it into chats or commit it to a repository. Reset the device if it leaks.";
+"export.share" = "Open in WireGuard";
+"export.share.hint" = "Opens the system share sheet with SkyWarp.conf. Pick WireGuard to import the tunnel.";
 "export.copy" = "Copy to clipboard";
-"export.footer" = "You can import this text with the official WireGuard app (Add tunnel → Create from QR code / file) or use it with wg-quick on a computer.";
+"export.footer" = "Choose WireGuard in the share sheet to import SkyWarp.conf (install the official WireGuard app from the App Store first). The tunnel then runs inside WireGuard, even when SkyWarp itself is sideloaded with SideStore. You can also use the file with wg-quick on a computer.";
 "export.empty.title" = "Nothing to export yet";
 "export.empty.message" = "Connect once or register a device in the Account tab, then come back here.";
 
@@ -206,6 +215,7 @@
 "notice.accountRefreshed" = "Account refreshed";
 "notice.configCopied" = "Configuration copied — keep it private";
 "notice.deviceReset" = "Device reset. A new one will be registered on the next connection.";
+"notice.exportFailed" = "Couldn't prepare the WireGuard configuration file";
 "notice.licenseActivated" = "WARP+ activated on this device";
 "notice.licenseEmpty" = "Enter a license key first";
 "notice.licensePending" = "License sent, but Cloudflare hasn't confirmed WARP+ yet. Tap refresh in a moment.";

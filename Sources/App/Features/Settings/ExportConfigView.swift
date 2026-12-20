@@ -10,6 +10,8 @@ struct ExportConfigView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var shareURL: URL?
+
     var body: some View {
         M3SheetScaffold(
             title: L10n.t("export.title"),
@@ -22,7 +24,7 @@ struct ExportConfigView: View {
 
                     if let configuration = app.wgQuickConfiguration {
                         configCard(configuration)
-                        actions(configuration)
+                        actions
                         Text(L10n.t("export.footer"))
                             .font(M3Type.bodySmall)
                             .foregroundStyle(m3.onSurfaceVariant)
@@ -41,6 +43,12 @@ struct ExportConfigView: View {
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
             }
+        }
+        .onAppear {
+            shareURL = app.writeWGQuickConfigurationFile()
+        }
+        .onChange(of: app.wgQuickConfiguration) { _, _ in
+            shareURL = app.writeWGQuickConfigurationFile()
         }
     }
 
@@ -93,29 +101,31 @@ struct ExportConfigView: View {
     }
 
     @ViewBuilder
-    private func actions(_ configuration: String) -> some View {
+    private var actions: some View {
         VStack(spacing: 12) {
-            ShareLink(item: configuration) {
-                HStack(spacing: M3ButtonSize.large.iconSpacing) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: M3ButtonSize.large.iconSize, weight: .semibold))
-                        .accessibilityHidden(true)
-                    Text(L10n.t("export.share"))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+            if let shareURL {
+                ShareLink(item: shareURL) {
+                    HStack(spacing: M3ButtonSize.large.iconSpacing) {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: M3ButtonSize.large.iconSize, weight: .semibold))
+                            .accessibilityHidden(true)
+                        Text(L10n.t("export.share"))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
                 }
-            }
-            .buttonStyle(
-                M3ButtonStyle(
-                    variant: .filled,
-                    size: .large,
-                    palette: m3,
-                    isEnabled: true,
-                    expand: true,
-                    reduceMotion: reduceMotion
+                .buttonStyle(
+                    M3ButtonStyle(
+                        variant: .filled,
+                        size: .large,
+                        palette: m3,
+                        isEnabled: true,
+                        expand: true,
+                        reduceMotion: reduceMotion
+                    )
                 )
-            )
-            .accessibilityHint(Text(L10n.t("export.share.hint")))
+                .accessibilityHint(Text(L10n.t("export.share.hint")))
+            }
 
             M3Button(
                 title: L10n.t("export.copy"),
@@ -124,7 +134,7 @@ struct ExportConfigView: View {
                 size: .medium,
                 expand: true
             ) {
-                copy(configuration)
+                copy(app.wgQuickConfiguration ?? "")
             }
         }
     }

@@ -17,7 +17,8 @@ SkyWarp регистрирует устройство в потребитель�
 - **Аккаунт** — имя устройства (PATCH), лицензия WARP+ / Unlimited (PUT), обновление данных аккаунта, сброс устройства (DELETE) с удалением VPN-конфигурации.
 - **Настройки** — светлая / тёмная / системная тема, выбор точки входа (авто или фиксированные anycast-адреса Cloudflare), маршрутизация IPv6.
 - **Диагностика** — проверка внешнего IP через `https://1.1.1.1/cdn-cgi/trace`, счётчики туннеля (получено/отправлено, время работы, последнее рукопожатие) и общий журнал приложения и расширения.
-- **Экспорт `wg-quick`** — конфигурация текущей регистрации с копированием и ShareLink (с предупреждением о приватном ключе).
+- **Экспорт `wg-quick`** — файл `SkyWarp.conf` для официального WireGuard (через меню «Поделиться») или копирование текста, с предупреждением о приватном ключе.
+- **Lite-сборка для SideStore** — IPA без VPN-расширения: подписывается бесплатным Apple ID, а туннель запускается в официальном приложении WireGuard из App Store.
 - **Material 3 Expressive** — собственная дизайн-система без сторонних UI-библиотек: динамическая палитра (light/dark), типографика, формы, кнопки, поля, переключатели, segmented control, snackbar, диалоги, bottom bar / navigation rail для iPad.
 - **Локализация** — русский и английский (`en.lproj`, `ru.lproj`).
 - **Приватность** — без аналитики, рекламы и сторонних SDK. Токен WARP и приватный ключ WireGuard хранятся в iOS Keychain.
@@ -26,7 +27,8 @@ SkyWarp регистрирует устройство в потребитель�
 
 - iOS / iPadOS **17.0+**.
 - Сборка: macOS с Xcode 15+, [XcodeGen](https://github.com/yonaskolb/XcodeGen), Go **1.27.x**, Xcode Command Line Tools.
-- Для работы VPN на устройстве: **платный аккаунт Apple Developer** (10 $/мес или через Apple Developer Program). Бесплатный Apple ID (free provisioning) **не поддерживает** capability Network Extensions, поэтому собранный из исходников VPN не запустится без платной подписи.
+- Для работы встроенного VPN на устройстве: **платный аккаунт Apple Developer** (10 $/мес или через Apple Developer Program). Бесплатный Apple ID (free provisioning) **не поддерживает** capability Network Extensions, поэтому полная сборка не запустит свой туннель без платной подписи.
+- Для бесплатной подписи (SideStore / AltStore / бесплатный Apple ID): **lite-сборка** + официальный **WireGuard** из App Store. Встроенный туннель в этом режиме не используется — SkyWarp готовит `SkyWarp.conf`, а VPN поднимает приложение WireGuard.
 
 ## Сборка
 
@@ -43,17 +45,22 @@ open SkyWarp.xcodeproj
 
 В Xcode выберите свою команду (Signing & Capabilities → Team) для обоих таргетов — `SkyWarp` и `SkyWarpTunnel` — и при необходимости замените bundle ID `com.skywarp.app` / `com.skywarp.app.tunnel` (а также `TunnelConstants.providerBundleIdentifier` в `Sources/Shared/TunnelProtocol.swift`). Capability **Network Extensions (Packet Tunnel Provider)** уже прописана в `Sources/App/SkyWarp.entitlements` и `Sources/Tunnel/SkyWarpTunnel.entitlements`.
 
+Для сборки без встроенного туннеля используйте схему `SkyWarpLite` (тот же bundle ID `com.skywarp.app`, но без `SkyWarpTunnel.appex` и без entitlements): она компилируется с флагом `SKYWARP_LITE` и может быть подписана бесплатным Apple ID. Для бесплатной установки выберите в Xcode бесплатную команду для таргета `SkyWarpLite`.
+
 ### CI и неподписанная IPA
 
 Workflow [`.github/workflows/build.yml`](.github/workflows/build.yml) на `macos-latest`:
 
 1. собирает `libwg-go.a` из закреплённого коммита `WireGuard/wireguard-apple`;
 2. генерирует проект через XcodeGen;
-3. собирает `SkyWarp` в Release с `CODE_SIGNING_ALLOWED=NO`;
-4. упаковывает `Payload/SkyWarp.app` (вместе с `PlugIns/SkyWarpTunnel.appex`) в **`SkyWarp-unsigned.ipa`** и загружает артефакт `SkyWarp-unsigned-ipa`;
-5. при пуше тега вида `v*` прикрепляет IPA к GitHub Release.
+3. собирает схему `SkyWarp` в Release с `CODE_SIGNING_ALLOWED=NO` и упаковывает `Payload/SkyWarp.app` (вместе с `PlugIns/SkyWarpTunnel.appex`) в **`SkyWarp-unsigned.ipa`** (артефакт `SkyWarp-unsigned-ipa`);
+4. собирает схему `SkyWarpLite` (без расширения) и упаковывает **`SkyWarpLite-unsigned.ipa`** (артефакт `SkyWarp-lite-unsigned-ipa`);
+5. при пуше тега вида `v*` прикрепляет оба IPA к GitHub Release.
 
-Неподписанную IPA **нельзя установить как есть**: её нужно переподписать своим сертификатом Apple Developer (например, через Xcode, AltStore/SideStore с платным аккаунтом, Sideloadly, TrollStore и т. п.). Важно: и приложению, и расширению `SkyWarpTunnel.appex` нужен профиль provisioning с включённым **Network Extensions → Packet Tunnel Provider** для соответствующих App ID. Если переподписываете готовую IPA — убедитесь, что переподписаны оба бинарника и что entitlements расширения сохранены.
+Неподписанные IPA **нельзя установить как есть** — их нужно переподписать:
+
+- **`SkyWarp-unsigned.ipa` (полная, со встроенным туннелем).** Нужен платный сертификат Apple Developer и provisioning-профили с включённым **Network Extensions → Packet Tunnel Provider** для обоих App ID (`com.skywarp.app` и `com.skywarp.app.tunnel`). Подойдут Xcode либо Sideloadly/ручная переподпись с готовыми профилями; при переподписи убедитесь, что переподписаны оба бинарника и entitlements расширения сохранены. SideStore/AltStore с бесплатным Apple ID этот entitlement не выдаёт, а их автоматическая переподпись не настраивает Network Extensions даже на платном аккаунте.
+- **`SkyWarpLite-unsigned.ipa` (lite, без расширения).** Можно подписать бесплатным Apple ID, в том числе через SideStore. В приложении нет встроенного VPN: на экране «Подключение» сфера и кнопка открывают лист с `SkyWarp.conf`, а кнопка «Открыть в WireGuard» передаёт файл в системное меню «Поделиться». Выберите там **WireGuard** (официальное приложение из App Store), разрешите добавление VPN-конфигурации и включите туннель в WireGuard. Ограничения бесплатной подписи: приложения нужно обновлять раз в 7 дней (лимит SideStore — 3 активных приложения), а LocalDevVPN от SideStore и WireGuard используют один VPN-слот, поэтому во время обновления подписи туннель WireGuard нужно выключить. После смены endpoint, IPv6 или сброса регистрации конфигурацию нужно заново передать в WireGuard.
 
 ## Архитектура
 
@@ -116,7 +123,7 @@ API неофициальный и может измениться в любой 
 ## Ограничения
 
 - WARP — не инструмент анонимности: сайты видят исходящий IP Cloudflare, а Cloudflare — метаданные трафика. Приложение честно говорит об этом в онбординге.
-- Работа VPN на реальном устройстве требует платной подписи и не проверяется в CI: workflow собирает и линкует приложение, но не запускает туннель.
+- Работа встроенного VPN на реальном устройстве требует платной подписи и не проверяется в CI: workflow собирает и линкует приложение, но не запускает туннель. Lite-сборка проверяется в CI только на сборку и отсутствие расширения; импорт `SkyWarp.conf` в WireGuard на устройстве не автоматизирован.
 - Приложение не использует App Groups и сторонние библиотеки, кроме WireGuardKit / wireguard-go.
 
 ## Лицензия
@@ -134,7 +141,7 @@ API неофициальный и может измениться в любой 
 SkyWarp is an open-source, unofficial Cloudflare WARP client for iOS 17+ built with SwiftUI in a custom Material 3 Expressive design system. It registers a WARP device through the consumer WARP API, generates Curve25519 keys on-device, and runs WireGuard in a `NEPacketTunnelProvider` extension backed by `WireGuardKit` and `wireguard-go`.
 
 - **Build:** `bash scripts/build-wireguard-go.sh && xcodegen generate && open SkyWarp.xcodeproj` (macOS, Xcode 15+, Go 1.27.x).
-- **CI:** GitHub Actions produces an **unsigned** `SkyWarp-unsigned.ipa` artifact; tag pushes `v*` attach it to a release.
-- **Running the VPN requires a paid Apple Developer account** — Network Extensions (Packet Tunnel Provider) are not available with free provisioning. Re-sign both the app and `SkyWarpTunnel.appex` with profiles that include the Network Extensions capability.
+- **CI:** GitHub Actions produces two **unsigned** IPAs: `SkyWarp-unsigned.ipa` (bundles the `SkyWarpTunnel` `NEPacketTunnelProvider` extension) and `SkyWarpLite-unsigned.ipa` (no tunnel extension, falls back to the official WireGuard app). Tag pushes `v*` attach both to a release.
+- **Signing:** the full IPA needs a **paid Apple Developer account** — Network Extensions (Packet Tunnel Provider) must be enabled for both `com.skywarp.app` and `com.skywarp.app.tunnel`, and both binaries re-signed with matching profiles. The lite IPA works with a **free Apple ID / SideStore**: the app exports `SkyWarp.conf` through the share sheet, and the official WireGuard app (App Store) runs the tunnel. Free sideloading limits still apply (7-day refresh, 3 active apps, LocalDevVPN and WireGuard share the single VPN slot).
 - **Privacy:** token and private key live in the iOS Keychain; no analytics, ads or third-party SDKs.
 - **License:** MIT. Not affiliated with or endorsed by Cloudflare, Inc. or the WireGuard project.

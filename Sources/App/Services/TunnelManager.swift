@@ -1,6 +1,8 @@
 import Combine
 import Foundation
+#if !SKYWARP_LITE
 import NetworkExtension
+#endif
 
 /// App-facing connection state. Mirrors `NEVPNStatus` without leaking NetworkExtension types.
 enum TunnelStatus: Equatable {
@@ -15,6 +17,7 @@ enum TunnelManagerError: LocalizedError {
     case encodingFailed
     case startFailed(String)
     case sessionUnavailable
+    case nativeUnavailable
 
     var errorDescription: String? {
         switch self {
@@ -24,26 +27,46 @@ enum TunnelManagerError: LocalizedError {
             return L10n.t("error.vpnStart", detail)
         case .sessionUnavailable:
             return L10n.t("error.sessionUnavailable")
+        case .nativeUnavailable:
+            return L10n.t("error.nativeTunnelUnavailable")
         }
     }
 }
 
 /// Owns the `NETunnelProviderManager` that points at the SkyWarp packet tunnel
 /// extension and exposes connection state plus provider messaging to the app.
+///
+/// The `SKYWARP_LITE` build (SideStore / free provisioning) compiles out all
+/// NetworkExtension code: `isNativeTunnelAvailable` stays `false` and the UI
+/// falls back to exporting the WireGuard configuration for the official app.
 @MainActor
 final class TunnelManager: NSObject, ObservableObject {
     @Published private(set) var status: TunnelStatus = .disconnected
     @Published private(set) var connectedDate: Date?
     @Published private(set) var isPrepared = false
+    #if SKYWARP_LITE
+    @Published private(set) var isNativeTunnelAvailable = false
+    #else
+    @Published private(set) var isNativeTunnelAvailable = true
 
     private var manager: NETunnelProviderManager?
     private var cancellables = Set<AnyCancellable>()
     private var isObserving = false
+    #endif
 
     // MARK: - Lifecycle
 
     /// Loads the saved VPN configuration and starts observing status changes.
     func prepare() async {
+        #if SKYWARP_LITE
+        isNativeTunnelAvailable = false
+        isPrepared = true
+        #else
+        guard Self.bundledTunnelExtensionExists else {
+            isNativeTunnelAvailable = false
+            isPrepared = true
+            return
+        }
         await reloadManager()
         if !isObserving {
             isObserving = true
@@ -57,6 +80,15 @@ final class TunnelManager: NSObject, ObservableObject {
                 .store(in: &cancellables)
         }
         isPrepared = true
+        #endif
+    }
+
+    #if !SKYWARP_LITE
+    private static var bundledTunnelExtensionExists: Bool {
+        guard let pluginsURL = Bundle.main.builtInPlugInsURL else { return false }
+        return FileManager.default.fileExists(
+            atPath: pluginsURL.appendingPathComponent("SkyWarpTunnel.appex").path
+        )
     }
 
     private func reloadManager() async {
@@ -112,9 +144,21 @@ final class TunnelManager: NSObject, ObservableObject {
             connectedDate = nil
         }
     }
+    #endif
 
     // MARK: - Control
 
+    #if SKYWARP_LITE
+    /// The lite build ships without `SkyWarpTunnel.appex`, so there is nothing to start.
+    func start(payload: TunnelConfigurationPayload) async throws {
+        _ = payload
+        throw TunnelManagerError.nativeUnavailable
+    }
+
+    func stop() {}
+
+    func removeConfiguration() async {}
+    #else
     /// Saves the WireGuard payload into the VPN configuration and starts the tunnel.
     func start(payload: TunnelConfigurationPayload) async throws {
         let encoded: Data
@@ -180,9 +224,20 @@ final class TunnelManager: NSObject, ObservableObject {
         self.manager = nil
         syncStatus()
     }
+    #endif
 
     // MARK: - Provider messaging
 
+    #if SKYWARP_LITE
+    /// Runtime counters from the extension (not available without the extension).
+    func fetchStats() async -> TunnelStats? { nil }
+
+    /// Log lines buffered inside the extension.
+    func fetchLogs() async -> [TunnelLogEntry] { [] }
+
+    /// Clears the log buffer inside the extension.
+    func clearProviderLogs() async {}
+    #else
     private func sendProviderMessage(_ payload: Data) async throws -> Data? {
         guard let session = manager?.connection as? NETunnelProviderSession else {
             throw TunnelManagerError.sessionUnavailable
@@ -235,4 +290,5 @@ final class TunnelManager: NSObject, ObservableObject {
         guard canMessageProvider else { return }
         _ = try? await sendProviderMessage(Data([TunnelMessageKind.clearLogs.rawValue]))
     }
+    #endif
 }

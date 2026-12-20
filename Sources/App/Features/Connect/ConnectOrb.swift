@@ -19,6 +19,10 @@ struct ConnectOrb: View {
     let status: TunnelStatus
     let isRegistering: Bool
     var diameter: CGFloat = 248
+    /// Icon shown while idle (native builds use `power`, external builds share/export).
+    var idleIconName: String = "power"
+    var accessibilityLabelOverride: String? = nil
+    var accessibilityHintOverride: String? = nil
     let action: () -> Void
 
     @Environment(\.m3) private var m3
@@ -59,7 +63,7 @@ struct ConnectOrb: View {
     }
 
     private var iconName: String {
-        isActive ? "bolt.fill" : "power"
+        isActive ? "bolt.fill" : idleIconName
     }
 
     var body: some View {
@@ -140,6 +144,7 @@ struct ConnectOrb: View {
     }
 
     private var accessibilityLabel: String {
+        if let accessibilityLabelOverride, !isRegistering { return accessibilityLabelOverride }
         if isActive { return L10n.t("connect.orb.a11y.connected") }
         if isRegistering { return L10n.t("connect.orb.a11y.registering") }
         if isConnecting { return L10n.t("connect.orb.a11y.connecting") }
@@ -148,6 +153,7 @@ struct ConnectOrb: View {
     }
 
     private var accessibilityHint: String {
+        if let accessibilityHintOverride, !isRegistering { return accessibilityHintOverride }
         if isActive || isConnecting { return L10n.t("connect.orb.hint.disconnect") }
         if isDisconnecting { return "" }
         return L10n.t("connect.orb.hint.connect")

@@ -5,19 +5,25 @@ struct ConnectView: View {
     @EnvironmentObject private var tunnel: TunnelManager
     @Environment(\.m3) private var m3
 
+    @State private var showsWireGuardSheet = false
+
     var body: some View {
         GeometryReader { geometry in
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
                     header
                     hero(diameter: orbDiameter(for: geometry.size))
-                    if let errorText = app.lastErrorText {
-                        errorCard(errorText)
-                    }
-                    if tunnel.status == .connected {
-                        connectedDetails
-                    } else if app.lastErrorText == nil {
-                        tipsCard
+                    if app.usesExternalTunnel {
+                        externalCard
+                    } else {
+                        if let errorText = app.lastErrorText {
+                            errorCard(errorText)
+                        }
+                        if tunnel.status == .connected {
+                            connectedDetails
+                        } else if app.lastErrorText == nil {
+                            tipsCard
+                        }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -28,6 +34,11 @@ struct ConnectView: View {
                 .frame(minHeight: geometry.size.height, alignment: .top)
             }
             .background(m3.surface)
+        }
+        .sheet(isPresented: $showsWireGuardSheet) {
+            ExportConfigView()
+                .environmentObject(app)
+                .environment(\.m3, m3)
         }
     }
 
@@ -66,13 +77,20 @@ struct ConnectView: View {
     // MARK: - Hero
 
     private func hero(diameter: CGFloat) -> some View {
-        VStack(spacing: 12) {
+        let external = app.usesExternalTunnel
+        return VStack(spacing: 12) {
             statusPill
                 .padding(.top, 8)
 
-            ConnectOrb(status: tunnel.status, isRegistering: app.isRegistering, diameter: diameter) {
-                Haptics.impact(.medium)
-                app.toggleConnection()
+            ConnectOrb(
+                status: tunnel.status,
+                isRegistering: app.isRegistering,
+                diameter: diameter,
+                idleIconName: external ? "square.and.arrow.up" : "power",
+                accessibilityLabelOverride: external ? L10n.t("connect.orb.a11y.external") : nil,
+                accessibilityHintOverride: external ? L10n.t("connect.orb.hint.external") : nil
+            ) {
+                handleOrbTap()
             }
             .padding(.vertical, 2)
 
@@ -114,6 +132,7 @@ struct ConnectView: View {
     }
 
     private var statusColor: Color {
+        if app.usesExternalTunnel { return m3.tertiary }
         switch tunnel.status {
         case .connected: return m3.primary
         case .connecting, .reasserting: return m3.tertiary
@@ -124,6 +143,9 @@ struct ConnectView: View {
     private var statusLabel: String {
         if app.isRegistering && tunnel.status == .disconnected {
             return L10n.t("status.registering")
+        }
+        if app.usesExternalTunnel {
+            return L10n.t("status.external")
         }
         switch tunnel.status {
         case .disconnected: return L10n.t("status.disconnected")
@@ -138,6 +160,9 @@ struct ConnectView: View {
         if app.isRegistering && tunnel.status == .disconnected {
             return L10n.t("connect.headline.registering")
         }
+        if app.usesExternalTunnel {
+            return L10n.t("connect.headline.external")
+        }
         switch tunnel.status {
         case .connected: return L10n.t("connect.headline.connected")
         case .connecting, .reasserting: return L10n.t("connect.headline.connecting")
@@ -150,11 +175,28 @@ struct ConnectView: View {
         if app.isRegistering && tunnel.status == .disconnected {
             return L10n.t("connect.caption.registering")
         }
+        if app.usesExternalTunnel {
+            return L10n.t("connect.caption.external")
+        }
         switch tunnel.status {
         case .connected: return L10n.t("connect.caption.connected")
         case .connecting, .reasserting: return L10n.t("connect.caption.connecting")
         case .disconnecting: return L10n.t("connect.caption.disconnecting")
         case .disconnected: return L10n.t("connect.caption.idle")
+        }
+    }
+
+    private func handleOrbTap() {
+        guard !app.isRegistering else { return }
+        Haptics.impact(.medium)
+        if app.usesExternalTunnel {
+            Task {
+                if await app.registerForExternalTunnel() {
+                    showsWireGuardSheet = true
+                }
+            }
+        } else {
+            app.toggleConnection()
         }
     }
 
@@ -175,13 +217,25 @@ struct ConnectView: View {
                     .foregroundStyle(m3.onErrorContainer)
                     .fixedSize(horizontal: false, vertical: true)
                 if tunnel.status == .disconnected && !app.isRegistering {
-                    M3Button(
-                        title: L10n.t("common.retry"),
-                        systemImage: "arrow.clockwise",
-                        variant: .filled,
-                        size: .small
-                    ) {
-                        Task { await app.connect() }
+                    VStack(alignment: .leading, spacing: 8) {
+                        M3Button(
+                            title: L10n.t("common.retry"),
+                            systemImage: "arrow.clockwise",
+                            variant: .filled,
+                            size: .small
+                        ) {
+                            Task { await app.connect() }
+                        }
+                        if app.hasRegistration {
+                            M3Button(
+                                title: L10n.t("export.share"),
+                                systemImage: "square.and.arrow.up",
+                                variant: .tonal,
+                                size: .small
+                            ) {
+                                showsWireGuardSheet = true
+                            }
+                        }
                     }
                     .padding(.top, 2)
                 }
@@ -319,6 +373,44 @@ struct ConnectView: View {
                 .multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - External WireGuard mode
+
+    private var externalCard: some View {
+        M3Card(variant: .elevated, padding: 20) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    ZStack {
+                        Circle()
+                            .fill(m3.tertiaryContainer)
+                            .frame(width: 40, height: 40)
+                        Image(systemName: "shield.lefthalf.filled")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(m3.onTertiaryContainer)
+                    }
+                    .accessibilityHidden(true)
+                    Text(L10n.t("connect.external.title"))
+                        .font(M3Type.titleMediumEmphasized)
+                        .foregroundStyle(m3.onSurface)
+                }
+                Text(L10n.t("connect.external.body"))
+                    .font(M3Type.bodyMedium)
+                    .foregroundStyle(m3.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
+                M3Button(
+                    title: L10n.t("connect.external.action"),
+                    systemImage: "square.and.arrow.up",
+                    variant: .filled,
+                    size: .medium,
+                    expand: true,
+                    isLoading: app.isRegistering
+                ) {
+                    handleOrbTap()
+                }
+            }
+        }
+        .padding(.top, 12)
     }
 
     // MARK: - Idle tips

@@ -98,6 +98,9 @@ final class AppModel: ObservableObject {
 
     var isConnected: Bool { tunnel.status == .connected }
 
+    /// `true` for the lite build or whenever the embedded tunnel extension is missing.
+    var usesExternalTunnel: Bool { !tunnel.isNativeTunnelAvailable }
+
     var isBusy: Bool {
         switch tunnel.status {
         case .connecting, .disconnecting, .reasserting:
@@ -210,6 +213,7 @@ final class AppModel: ObservableObject {
     // MARK: - Connect / disconnect
 
     func toggleConnection() {
+        guard tunnel.isNativeTunnelAvailable else { return }
         switch tunnel.status {
         case .connected, .connecting, .reasserting:
             disconnect()
@@ -230,6 +234,7 @@ final class AppModel: ObservableObject {
     }
 
     func connect() async {
+        guard tunnel.isNativeTunnelAvailable else { return }
         guard tunnel.status == .disconnected else { return }
         guard !isRegistering else { return }
 
@@ -333,13 +338,37 @@ final class AppModel: ObservableObject {
     /// Creates a registration from the Account tab without starting the tunnel.
     func registerFromAccount() async {
         guard !isRegistering, !hasRegistration else { return }
+        _ = await registerForExternalTunnel()
+    }
+
+    /// Ensures a WARP registration exists for the external WireGuard handoff.
+    @discardableResult
+    func registerForExternalTunnel() async -> Bool {
+        if hasRegistration { return true }
+        guard !isRegistering else { return false }
         do {
             try await registerDevice()
             showNotice(.success, L10n.t("notice.registered"))
+            return true
         } catch {
             let message = describe(error)
             appendLog(L10n.t("log.registrationFailed", message), isError: true)
             showNotice(.error, message)
+            return false
+        }
+    }
+
+    /// Writes the current `wg-quick` profile to `SkyWarp.conf` in the temporary
+    /// directory so it can be handed to the official WireGuard app.
+    func writeWGQuickConfigurationFile() -> URL? {
+        guard let configuration = wgQuickConfiguration else { return nil }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("SkyWarp.conf")
+        do {
+            try configuration.write(to: url, atomically: true, encoding: .utf8)
+            return url
+        } catch {
+            showNotice(.error, L10n.t("notice.exportFailed"))
+            return nil
         }
     }
 
