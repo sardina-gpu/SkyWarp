@@ -60,7 +60,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            backdrop
+            m3.surface.ignoresSafeArea()
             VStack(spacing: 0) {
                 topBar
                 TabView(selection: $page) {
@@ -75,30 +75,11 @@ struct OnboardingView: View {
         }
     }
 
-    private var backdrop: some View {
-        ZStack {
-            m3.surface
-            RadialGradient(
-                colors: [m3.primaryContainer.opacity(m3.isDarkScheme ? 0.55 : 0.85), .clear],
-                center: .topLeading,
-                startRadius: 20,
-                endRadius: 420
-            )
-            RadialGradient(
-                colors: [m3.tertiaryContainer.opacity(m3.isDarkScheme ? 0.38 : 0.6), .clear],
-                center: .bottomTrailing,
-                startRadius: 20,
-                endRadius: 380
-            )
-        }
-        .ignoresSafeArea()
-    }
-
     private var topBar: some View {
-        HStack(spacing: 10) {
-            WarpLogoMark(size: 34)
+        HStack(spacing: 12) {
+            WarpLogoMark(size: 36)
             Text("SkyWarp")
-                .font(M3Type.headlineSmall)
+                .font(M3Type.titleLargeEmphasized)
                 .foregroundStyle(m3.onSurface)
             Spacer()
             if page < pageCount - 1 {
@@ -106,10 +87,10 @@ struct OnboardingView: View {
                     finish()
                 } label: {
                     Text(L10n.t("onboarding.skip"))
-                        .font(M3Type.labelLarge)
+                        .font(M3Type.labelLargeEmphasized)
                         .foregroundStyle(m3.onSurfaceVariant)
                         .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
+                        .frame(minHeight: 48)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -120,12 +101,12 @@ struct OnboardingView: View {
     }
 
     private var footer: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 20) {
             HStack(spacing: 8) {
                 ForEach(0..<pageCount, id: \.self) { index in
                     Capsule()
                         .fill(index == page ? m3.primary : m3.outlineVariant)
-                        .frame(width: index == page ? 30 : 8, height: 8)
+                        .frame(width: index == page ? 28 : 8, height: 8)
                 }
             }
             .animation(m3Motion(M3Motion.spatialDefault, reduceMotion: reduceMotion), value: page)
@@ -138,7 +119,7 @@ struct OnboardingView: View {
                         systemName: "arrow.left",
                         accessibilityLabel: L10n.t("onboarding.back"),
                         variant: .tonal,
-                        diameter: 60
+                        diameter: 56
                     ) {
                         go(to: page - 1)
                     }
@@ -147,7 +128,7 @@ struct OnboardingView: View {
                     title: page == pageCount - 1 ? L10n.t("onboarding.start") : L10n.t("onboarding.next"),
                     systemImage: page == pageCount - 1 ? "checkmark" : "arrow.right",
                     variant: .filled,
-                    size: .large,
+                    size: .medium,
                     expand: true
                 ) {
                     if page == pageCount - 1 {
@@ -185,17 +166,16 @@ private struct OnboardingPageView: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 0) {
                 OnboardingArtwork(icon: content.icon)
-                    .padding(.top, 10)
-                    .padding(.bottom, 26)
+                    .padding(.top, 12)
+                    .padding(.bottom, 28)
 
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(content.eyebrow.uppercased())
-                        .font(M3Type.labelMedium)
-                        .tracking(1.0)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(content.eyebrow)
+                        .font(M3Type.labelLargeEmphasized)
                         .foregroundStyle(m3.tertiary)
 
                     Text(content.title)
-                        .font(M3Type.displaySmall)
+                        .font(M3Type.headlineLargeEmphasized)
                         .foregroundStyle(m3.onSurface)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
@@ -207,11 +187,16 @@ private struct OnboardingPageView: View {
 
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(content.highlights, id: \.self) { item in
-                            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 16, weight: .semibold))
-                                    .foregroundStyle(m3.primary)
-                                    .accessibilityHidden(true)
+                            HStack(alignment: .top, spacing: 12) {
+                                ZStack {
+                                    Circle()
+                                        .fill(m3.primaryContainer)
+                                        .frame(width: 24, height: 24)
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 12, weight: .heavy))
+                                        .foregroundStyle(m3.onPrimaryContainer)
+                                }
+                                .accessibilityHidden(true)
                                 Text(item)
                                     .font(M3Type.bodyMedium)
                                     .foregroundStyle(m3.onSurface)
@@ -219,7 +204,7 @@ private struct OnboardingPageView: View {
                             }
                         }
                     }
-                    .padding(.top, 6)
+                    .padding(.top, 8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -231,52 +216,43 @@ private struct OnboardingPageView: View {
     }
 }
 
+/// Flat onboarding artwork: an outer morphing expressive shape (`softBurst` →
+/// `cookie` → `sunny` → `softBurst`) in `primaryContainer` behind a static
+/// `cookie` disk in `primary` with the page icon. No blur, gradients or shadows.
 private struct OnboardingArtwork: View {
     let icon: String
 
     @Environment(\.m3) private var m3
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var floating = false
+    @State private var morphing = false
+
+    private let kinds: [M3ShapeKind] = [.softBurst, .cookie, .sunny, .softBurst]
 
     var body: some View {
         ZStack {
-            Circle()
-                .fill(m3.primaryContainer.opacity(0.75))
-                .frame(width: 220, height: 220)
-                .blur(radius: 38)
-
-            SealShape(lobes: 10, amplitude: 0.06)
-                .stroke(m3.outlineVariant.opacity(0.7), lineWidth: 1.5)
-                .frame(width: 228, height: 228)
-                .rotationEffect(.degrees(12))
-
-            SealShape(lobes: 10, amplitude: 0.07)
-                .fill(
-                    LinearGradient(
-                        colors: m3.orbConnectedGradient,
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .frame(width: 176, height: 176)
-                .rotationEffect(.degrees(floating ? 8 : -6))
-                .shadow(color: Color(hex: 0x0043D6, opacity: 0.28), radius: 26, x: 0, y: 14)
+            M3ExpressiveShape(kinds: kinds, progress: morphing && !reduceMotion ? Double(kinds.count - 1) : 0)
+                .fill(m3.primaryContainer)
+                .frame(width: 232, height: 232)
                 .animation(
-                    reduceMotion ? nil : .easeInOut(duration: 3.2).repeatForever(autoreverses: true),
-                    value: floating
+                    reduceMotion ? nil : .linear(duration: 6).repeatForever(autoreverses: false),
+                    value: morphing
                 )
+
+            M3ExpressiveShape(.cookie)
+                .fill(m3.primary)
+                .frame(width: 148, height: 148)
 
             Image(systemName: icon)
-                .font(.system(size: 62, weight: .semibold))
-                .foregroundStyle(.white)
-                .shadow(color: Color.black.opacity(0.18), radius: 10, x: 0, y: 5)
+                .font(.system(size: 56, weight: .heavy))
+                .foregroundStyle(m3.onPrimary)
         }
         .frame(height: 236)
         .accessibilityHidden(true)
-        .onAppear {
-            if !reduceMotion {
-                floating = true
-            }
-        }
+        .onAppear { syncMotion() }
+        .onChange(of: reduceMotion) { _, _ in syncMotion() }
+    }
+
+    private func syncMotion() {
+        morphing = !reduceMotion
     }
 }

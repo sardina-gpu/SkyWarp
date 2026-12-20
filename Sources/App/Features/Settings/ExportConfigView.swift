@@ -8,6 +8,7 @@ struct ExportConfigView: View {
     @EnvironmentObject private var app: AppModel
     @Environment(\.m3) private var m3
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         M3SheetScaffold(
@@ -35,8 +36,8 @@ struct ExportConfigView: View {
                         )
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 28)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 24)
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
             }
@@ -53,7 +54,7 @@ struct ExportConfigView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.t("export.warning.title"))
-                    .font(M3Type.titleSmall)
+                    .font(M3Type.titleSmallEmphasized)
                     .foregroundStyle(m3.onErrorContainer)
                 Text(L10n.t("export.warning.body"))
                     .font(M3Type.bodySmall)
@@ -69,54 +70,49 @@ struct ExportConfigView: View {
     }
 
     private func configCard(_ configuration: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Image(systemName: "chevron.left.forwardslash.chevron.right")
-                    .font(.system(size: 11, weight: .bold))
-                    .accessibilityHidden(true)
-                Text("wg-quick")
-                    .font(M3Type.labelSmall)
-                    .tracking(0.6)
-            }
-            .foregroundStyle(m3.onSurfaceVariant)
+        M3Card(variant: .filled, cornerRadius: M3Shape.large, padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.left.forwardslash.chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .accessibilityHidden(true)
+                    Text("wg-quick")
+                        .font(M3Type.labelLargeEmphasized)
+                }
+                .foregroundStyle(m3.onSurfaceVariant)
 
-            Text(configuration)
-                .font(.system(.caption, design: .monospaced))
-                .foregroundStyle(m3.onSurface)
-                .lineSpacing(3)
-                .textSelection(.enabled)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(m3.surfaceContainerLow, in: M3Shape.rounded(M3Shape.large))
-        .overlay {
-            M3Shape.rounded(M3Shape.large)
-                .strokeBorder(m3.outlineVariant.opacity(0.45), lineWidth: 1)
+                Text(configuration)
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundStyle(m3.onSurface)
+                    .lineSpacing(3)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 
     @ViewBuilder
     private func actions(_ configuration: String) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             ShareLink(item: configuration) {
-                HStack(spacing: 10) {
+                HStack(spacing: M3ButtonSize.large.iconSpacing) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(.system(size: M3ButtonSize.large.iconSize, weight: .semibold))
                         .accessibilityHidden(true)
                     Text(L10n.t("export.share"))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .minimumScaleFactor(0.7)
                 }
-                .frame(maxWidth: .infinity)
             }
             .buttonStyle(
                 M3ButtonStyle(
                     variant: .filled,
                     size: .large,
                     palette: m3,
-                    isEnabled: true
+                    isEnabled: true,
+                    expand: true,
+                    reduceMotion: reduceMotion
                 )
             )
             .accessibilityHint(Text(L10n.t("export.share.hint")))

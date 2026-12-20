@@ -32,26 +32,39 @@ enum AppTab: Int, CaseIterable, Identifiable {
     }
 }
 
-/// Floating Material 3 Expressive bottom navigation bar for compact widths.
+/// Press state layer for navigation items.
+struct M3NavigationItemStyle: ButtonStyle {
+    let palette: M3Colors
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                RoundedRectangle(cornerRadius: M3Shape.large, style: .continuous)
+                    .fill(palette.onSurface.opacity(configuration.isPressed ? M3StateLayer.pressed : 0))
+            )
+    }
+}
+
+/// Material 3 Expressive flexible navigation bar for compact widths: 64 pt tall on
+/// `surfaceContainer`, 56×32 pt `secondaryContainer` active indicator, 24 pt icons,
+/// and an active label tinted `secondary` without bold emphasis.
 struct M3BottomBar: View {
     @Binding var selection: AppTab
 
     @Environment(\.m3) private var m3
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var indicator
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 0) {
             ForEach(AppTab.allCases) { tab in
                 navItem(tab)
             }
         }
-        .padding(8)
-        .background(m3.surfaceContainerHigh, in: M3Shape.rounded(M3Shape.extraLarge))
-        .overlay {
-            M3Shape.rounded(M3Shape.extraLarge)
-                .strokeBorder(m3.outlineVariant.opacity(0.45), lineWidth: 1)
-        }
-        .shadow(color: Color.black.opacity(m3.isDarkScheme ? 0.35 : 0.10), radius: 18, x: 0, y: 8)
+        .padding(.horizontal, 8)
+        .frame(height: 64)
+        .frame(maxWidth: .infinity)
+        .background(m3.surfaceContainer.ignoresSafeArea(edges: .bottom))
         .accessibilityElement(children: .contain)
     }
 
@@ -59,7 +72,9 @@ struct M3BottomBar: View {
         let selected = tab == selection
         return Button {
             guard !selected else { return }
-            withAnimation(M3Motion.spatialDefault) { selection = tab }
+            withAnimation(m3Motion(M3Motion.spatialDefault, reduceMotion: reduceMotion)) {
+                selection = tab
+            }
             Haptics.selection()
         } label: {
             VStack(spacing: 4) {
@@ -67,40 +82,43 @@ struct M3BottomBar: View {
                     if selected {
                         Capsule()
                             .fill(m3.secondaryContainer)
-                            .frame(width: 62, height: 32)
+                            .frame(width: 56, height: 32)
                             .matchedGeometryEffect(id: "bottom-indicator", in: indicator)
                     }
                     Image(systemName: selected ? tab.selectedIcon : tab.icon)
-                        .font(.system(size: 18, weight: selected ? .semibold : .medium))
+                        .font(.system(size: 24, weight: .medium))
                         .foregroundStyle(selected ? m3.onSecondaryContainer : m3.onSurfaceVariant)
-                        .frame(width: 62, height: 32)
+                        .frame(width: 56, height: 32)
                 }
                 Text(tab.title)
-                    .font(.system(.caption, weight: selected ? .bold : .medium))
-                    .foregroundStyle(selected ? m3.onSurface : m3.onSurfaceVariant)
+                    .font(M3Type.labelMedium)
+                    .foregroundStyle(selected ? m3.secondary : m3.onSurfaceVariant)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, minHeight: 56)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(M3NavigationItemStyle(palette: m3))
         .accessibilityLabel(Text(tab.title))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-/// Navigation rail for regular widths (iPad, iPhone landscape in Plus/Max sizes).
+/// Material 3 Expressive navigation rail for regular widths: 80 pt wide on
+/// `surface`, items 56 pt tall with a 56×32 pt active indicator.
 struct M3NavigationRail: View {
     @Binding var selection: AppTab
 
     @Environment(\.m3) private var m3
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var indicator
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             WarpLogoMark(size: 44)
-                .padding(.bottom, 18)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
 
             ForEach(AppTab.allCases) { tab in
                 railItem(tab)
@@ -108,16 +126,11 @@ struct M3NavigationRail: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.top, 20)
-        .padding(.horizontal, 6)
-        .frame(width: 92)
+        .padding(.top, 8)
+        .padding(.horizontal, 8)
+        .frame(width: 80)
         .frame(maxHeight: .infinity)
-        .background(m3.surfaceContainerLow)
-        .overlay(alignment: .trailing) {
-            Rectangle()
-                .fill(m3.outlineVariant.opacity(0.4))
-                .frame(width: 1)
-        }
+        .background(m3.surface)
         .accessibilityElement(children: .contain)
     }
 
@@ -125,7 +138,9 @@ struct M3NavigationRail: View {
         let selected = tab == selection
         return Button {
             guard !selected else { return }
-            withAnimation(M3Motion.spatialDefault) { selection = tab }
+            withAnimation(m3Motion(M3Motion.spatialDefault, reduceMotion: reduceMotion)) {
+                selection = tab
+            }
             Haptics.selection()
         } label: {
             VStack(spacing: 4) {
@@ -133,48 +148,43 @@ struct M3NavigationRail: View {
                     if selected {
                         Capsule()
                             .fill(m3.secondaryContainer)
-                            .frame(width: 60, height: 32)
+                            .frame(width: 56, height: 32)
                             .matchedGeometryEffect(id: "rail-indicator", in: indicator)
                     }
                     Image(systemName: selected ? tab.selectedIcon : tab.icon)
-                        .font(.system(size: 18, weight: selected ? .semibold : .medium))
+                        .font(.system(size: 24, weight: .medium))
                         .foregroundStyle(selected ? m3.onSecondaryContainer : m3.onSurfaceVariant)
-                        .frame(width: 60, height: 32)
+                        .frame(width: 56, height: 32)
                 }
                 Text(tab.title)
-                    .font(.system(.caption, weight: selected ? .bold : .medium))
-                    .foregroundStyle(selected ? m3.onSurface : m3.onSurfaceVariant)
+                    .font(M3Type.labelMedium)
+                    .foregroundStyle(selected ? m3.secondary : m3.onSurfaceVariant)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.7)
             }
-            .frame(maxWidth: .infinity, minHeight: 60)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(M3NavigationItemStyle(palette: m3))
         .accessibilityLabel(Text(tab.title))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-/// The SkyWarp mark: a white bolt inside the signature cobalt bloom.
+/// The SkyWarp mark: a white-on-primary bolt inside a flat Material 3 Expressive
+/// cookie shape. No gradients or glows.
 struct WarpLogoMark: View {
-    var size: CGFloat = 36
+    var size: CGFloat = 40
 
     @Environment(\.m3) private var m3
 
     var body: some View {
         ZStack {
-            WarpBloomShape(lobes: 8, amplitude: 0.08)
-                .fill(
-                    LinearGradient(
-                        colors: m3.orbConnectedGradient,
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+            M3ExpressiveShape(.cookie)
+                .fill(m3.primary)
             Image(systemName: "bolt.fill")
-                .font(.system(size: size * 0.42, weight: .heavy))
-                .foregroundStyle(.white)
+                .font(.system(size: size * 0.42, weight: .bold))
+                .foregroundStyle(m3.onPrimary)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

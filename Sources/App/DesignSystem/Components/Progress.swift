@@ -1,57 +1,38 @@
 import SwiftUI
 
-/// Material 3 style linear progress indicator: rounded track, rounded active edge.
+/// Material 3 linear progress indicator: 4 pt track in `secondaryContainer`,
+/// active indicator in `primary`, and a 4 pt stop indicator dot after a 4 pt gap.
 struct M3LinearProgress: View {
     /// 0...1
     let fraction: Double
 
     @Environment(\.m3) private var m3
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(m3.surfaceContainerHighest)
-                Capsule()
-                    .fill(m3.primary)
-                    .frame(width: max(geometry.size.height, geometry.size.width * clampedFraction))
+        let clamped = min(max(fraction, 0), 1)
+        HStack(spacing: 4) {
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(m3.secondaryContainer)
+                    Capsule()
+                        .fill(m3.primary)
+                        .frame(width: max(geometry.size.height, geometry.size.width * clamped))
+                }
             }
+            .frame(height: 4)
+            .accessibilityHidden(true)
+
+            Circle()
+                .fill(m3.primary)
+                .frame(width: 4, height: 4)
+                .accessibilityHidden(true)
         }
-        .frame(height: 8)
-        .animation(M3Motion.spatialDefault, value: clampedFraction)
+        .frame(height: 4)
+        .animation(m3Motion(M3Motion.spatialDefault, reduceMotion: reduceMotion), value: clamped)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(L10n.t("common.progress")))
-        .accessibilityValue(Text("\(Int(clampedFraction * 100))%"))
-    }
-
-    private var clampedFraction: Double {
-        min(max(fraction, 0), 1)
-    }
-}
-
-/// Soft two-tone aurora used behind secondary tabs.
-struct AuroraBackdrop: View {
-    let top: Color
-    let bottom: Color
-
-    @Environment(\.m3) private var m3
-
-    var body: some View {
-        ZStack {
-            m3.surface
-            RadialGradient(
-                colors: [top.opacity(m3.isDarkScheme ? 0.45 : 0.7), .clear],
-                center: .topTrailing,
-                startRadius: 20,
-                endRadius: 430
-            )
-            RadialGradient(
-                colors: [bottom.opacity(m3.isDarkScheme ? 0.35 : 0.55), .clear],
-                center: .bottomLeading,
-                startRadius: 20,
-                endRadius: 380
-            )
-        }
-        .ignoresSafeArea()
+        .accessibilityValue(Text("\(Int(clamped * 100))%"))
     }
 }

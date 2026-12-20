@@ -2,55 +2,79 @@ import SwiftUI
 
 enum M3ButtonVariant {
     case filled
+    case elevated
     case tonal
     case outlined
     case text
     case destructive
+    case destructiveText
 }
 
+/// Material 3 Expressive button sizes: XS 32, S 40, M 56, L 96, XL 136 pt.
 enum M3ButtonSize {
+    case xSmall
     case small
     case medium
     case large
+    case xLarge
 
     var height: CGFloat {
         switch self {
+        case .xSmall: return 32
         case .small: return 40
-        case .medium: return 48
-        case .large: return 60
+        case .medium: return 56
+        case .large: return 96
+        case .xLarge: return 136
+        }
+    }
+
+    /// Corner radius the round button morphs to while pressed.
+    var pressedCornerRadius: CGFloat {
+        switch self {
+        case .xSmall, .small: return M3Shape.small
+        case .medium: return M3Shape.medium
+        case .large, .xLarge: return M3Shape.large
         }
     }
 
     var horizontalPadding: CGFloat {
         switch self {
-        case .small: return 16
-        case .medium: return 20
-        case .large: return 28
-        }
-    }
-
-    var cornerRadius: CGFloat {
-        switch self {
-        case .small: return 14
-        case .medium: return 18
-        case .large: return 22
-        }
-    }
-
-    var font: Font {
-        switch self {
-        case .small: return M3Type.labelMedium
-        case .medium: return M3Type.labelLarge
-        case .large: return M3Type.titleMedium
+        case .xSmall, .small: return 16
+        case .medium: return 24
+        case .large: return 32
+        case .xLarge: return 40
         }
     }
 
     var iconSize: CGFloat {
         switch self {
-        case .small: return 15
-        case .medium: return 17
-        case .large: return 19
+        case .xSmall, .small: return 20
+        case .medium: return 24
+        case .large: return 32
+        case .xLarge: return 40
         }
+    }
+
+    var iconSpacing: CGFloat {
+        switch self {
+        case .xSmall, .small, .medium: return 8
+        case .large, .xLarge: return 12
+        }
+    }
+
+    var font: Font {
+        switch self {
+        case .xSmall, .small: return M3Type.labelLargeEmphasized
+        case .medium: return M3Type.titleMediumEmphasized
+        case .large: return M3Type.titleLargeEmphasized
+        case .xLarge: return M3Type.headlineMediumEmphasized
+        }
+    }
+
+    /// Extra small and small buttons keep a 48 pt accessible target around their
+    /// shorter visible container.
+    var minimumTargetHeight: CGFloat {
+        max(height, 48)
     }
 }
 
@@ -58,65 +82,88 @@ struct M3ButtonColors {
     let background: Color
     let foreground: Color
     let border: Color?
+    let hasElevation: Bool
 
     static func resolve(variant: M3ButtonVariant, palette: M3Colors, enabled: Bool) -> M3ButtonColors {
-        let disabledBackground = palette.onSurface.opacity(0.12)
-        let disabledForeground = palette.onSurface.opacity(0.38)
+        let disabledContainer = palette.onSurface.opacity(M3StateLayer.disabledContainer)
+        let disabledContent = palette.onSurface.opacity(M3StateLayer.disabledContent)
         switch variant {
         case .filled:
             return M3ButtonColors(
-                background: enabled ? palette.primary : disabledBackground,
-                foreground: enabled ? palette.onPrimary : disabledForeground,
-                border: nil
+                background: enabled ? palette.primary : disabledContainer,
+                foreground: enabled ? palette.onPrimary : disabledContent,
+                border: nil,
+                hasElevation: false
+            )
+        case .elevated:
+            return M3ButtonColors(
+                background: enabled ? palette.surfaceContainerLow : disabledContainer,
+                foreground: enabled ? palette.primary : disabledContent,
+                border: nil,
+                hasElevation: enabled
             )
         case .tonal:
             return M3ButtonColors(
-                background: enabled ? palette.secondaryContainer : disabledBackground,
-                foreground: enabled ? palette.onSecondaryContainer : disabledForeground,
-                border: nil
+                background: enabled ? palette.secondaryContainer : disabledContainer,
+                foreground: enabled ? palette.onSecondaryContainer : disabledContent,
+                border: nil,
+                hasElevation: false
             )
         case .outlined:
             return M3ButtonColors(
                 background: .clear,
-                foreground: enabled ? palette.primary : disabledForeground,
-                border: enabled ? palette.outlineVariant : palette.onSurface.opacity(0.12)
+                foreground: enabled ? palette.primary : disabledContent,
+                border: enabled ? palette.outline : disabledContainer,
+                hasElevation: false
             )
         case .text:
             return M3ButtonColors(
                 background: .clear,
-                foreground: enabled ? palette.primary : disabledForeground,
-                border: nil
+                foreground: enabled ? palette.primary : disabledContent,
+                border: nil,
+                hasElevation: false
             )
         case .destructive:
             return M3ButtonColors(
-                background: enabled ? palette.errorContainer : disabledBackground,
-                foreground: enabled ? palette.onErrorContainer : disabledForeground,
-                border: nil
+                background: enabled ? palette.errorContainer : disabledContainer,
+                foreground: enabled ? palette.onErrorContainer : disabledContent,
+                border: nil,
+                hasElevation: false
+            )
+        case .destructiveText:
+            return M3ButtonColors(
+                background: .clear,
+                foreground: enabled ? palette.error : disabledContent,
+                border: nil,
+                hasElevation: false
             )
         }
     }
 }
 
-/// Material 3 Expressive button with a state layer, five emphasis levels and three sizes.
+/// Material 3 Expressive button: state layer, rounded container that morphs to a
+/// squarer shape on press, optional leading icon or inline loading indicator.
 struct M3Button: View {
     let title: String
     var systemImage: String? = nil
     var variant: M3ButtonVariant = .filled
-    var size: M3ButtonSize = .large
+    var size: M3ButtonSize = .medium
     var expand: Bool = false
     var isLoading: Bool = false
     var isEnabled: Bool = true
     let action: () -> Void
 
     @Environment(\.m3) private var m3
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var isInteractive: Bool { isEnabled && !isLoading }
 
     var body: some View {
-        let colors = M3ButtonColors.resolve(variant: variant, palette: m3, enabled: isEnabled && !isLoading)
+        let colors = M3ButtonColors.resolve(variant: variant, palette: m3, enabled: isInteractive)
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(spacing: size.iconSpacing) {
                 if isLoading {
-                    ExpressiveLoadingIndicator(color: colors.foreground, size: size.iconSize + 5)
-                        .accessibilityHidden(true)
+                    ExpressiveLoadingIndicator(color: colors.foreground, size: size.iconSize)
                 } else if let systemImage {
                     Image(systemName: systemImage)
                         .font(.system(size: size.iconSize, weight: .semibold))
@@ -124,12 +171,20 @@ struct M3Button: View {
                 }
                 Text(title)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.7)
             }
-            .frame(maxWidth: expand ? .infinity : nil)
         }
-        .buttonStyle(M3ButtonStyle(variant: variant, size: size, palette: m3, isEnabled: isEnabled && !isLoading))
-        .disabled(!isEnabled || isLoading)
+        .buttonStyle(
+            M3ButtonStyle(
+                variant: variant,
+                size: size,
+                palette: m3,
+                isEnabled: isInteractive,
+                expand: expand,
+                reduceMotion: reduceMotion
+            )
+        )
+        .disabled(!isInteractive)
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -139,105 +194,39 @@ struct M3ButtonStyle: ButtonStyle {
     let size: M3ButtonSize
     let palette: M3Colors
     let isEnabled: Bool
+    var expand: Bool = false
+    var reduceMotion: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
         let colors = M3ButtonColors.resolve(variant: variant, palette: palette, enabled: isEnabled)
-        return configuration.label
+        let pressed = configuration.isPressed && isEnabled
+        let radius = pressed ? size.pressedCornerRadius : size.height / 2
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let visual = configuration.label
             .font(size.font)
             .foregroundStyle(colors.foreground)
             .padding(.horizontal, size.horizontalPadding)
+            .frame(maxWidth: expand ? .infinity : nil)
             .frame(minHeight: size.height)
-            .background(colors.background, in: M3Shape.rounded(size.cornerRadius))
+            .background(colors.background, in: shape)
             .overlay {
                 if let border = colors.border {
-                    M3Shape.rounded(size.cornerRadius)
-                        .strokeBorder(border, lineWidth: 1.5)
+                    shape.strokeBorder(border, lineWidth: 1)
                 }
             }
             .overlay {
-                M3Shape.rounded(size.cornerRadius)
-                    .fill(colors.foreground.opacity(configuration.isPressed ? 0.12 : 0))
+                shape.fill(colors.foreground.opacity(pressed ? M3StateLayer.pressed : 0))
             }
-            .contentShape(M3Shape.rounded(size.cornerRadius))
-            .scaleEffect(configuration.isPressed ? 0.975 : 1)
-            .animation(M3Motion.spatialFast, value: configuration.isPressed)
-    }
-}
-
-enum M3IconButtonVariant {
-    case standard
-    case filled
-    case tonal
-    case outlined
-}
-
-/// Round icon button with a 48 pt minimum touch target.
-struct M3IconButton: View {
-    let systemName: String
-    let accessibilityLabel: String
-    var variant: M3IconButtonVariant = .standard
-    var diameter: CGFloat = 44
-    var isEnabled: Bool = true
-    var showsProgress: Bool = false
-    let action: () -> Void
-
-    @Environment(\.m3) private var m3
-
-    var body: some View {
-        Button(action: action) {
-            ZStack {
-                if showsProgress {
-                    ExpressiveLoadingIndicator(color: foreground, size: 20)
-                } else {
-                    Image(systemName: systemName)
-                        .font(.system(size: diameter * 0.42, weight: .semibold))
-                }
+            .contentShape(shape)
+        return Group {
+            if colors.hasElevation {
+                visual.m3Shadow(M3Elevation.level1)
+            } else {
+                visual
             }
-            .foregroundStyle(foreground)
-            .frame(width: diameter, height: diameter)
-            .background(background, in: Circle())
-            .overlay {
-                if let border = borderColor {
-                    Circle().strokeBorder(border, lineWidth: 1.5)
-                }
-            }
-            .contentShape(Circle())
         }
-        .buttonStyle(M3IconButtonPressStyle())
-        .disabled(!isEnabled || showsProgress)
-        .accessibilityLabel(accessibilityLabel)
-    }
-
-    private var foreground: Color {
-        guard isEnabled || showsProgress else { return m3.onSurface.opacity(0.38) }
-        switch variant {
-        case .standard, .outlined: return m3.onSurfaceVariant
-        case .filled: return m3.onPrimary
-        case .tonal: return m3.onSecondaryContainer
-        }
-    }
-
-    private var background: Color {
-        switch variant {
-        case .standard, .outlined: return .clear
-        case .filled: return isEnabled ? m3.primary : m3.onSurface.opacity(0.12)
-        case .tonal: return isEnabled ? m3.secondaryContainer : m3.onSurface.opacity(0.12)
-        }
-    }
-
-    private var borderColor: Color? {
-        guard variant == .outlined else { return nil }
-        return isEnabled ? m3.outlineVariant : m3.onSurface.opacity(0.12)
-    }
-}
-
-private struct M3IconButtonPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .overlay {
-                Circle().fill(Color.primary.opacity(configuration.isPressed ? 0.08 : 0))
-            }
-            .scaleEffect(configuration.isPressed ? 0.94 : 1)
-            .animation(M3Motion.spatialFast, value: configuration.isPressed)
+        .frame(maxWidth: expand ? .infinity : nil, minHeight: size.minimumTargetHeight)
+        .contentShape(Rectangle())
+        .animation(reduceMotion ? nil : M3Motion.spatialFast, value: pressed)
     }
 }

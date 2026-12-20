@@ -13,6 +13,8 @@ struct Notice: Identifiable, Equatable {
     let message: String
 }
 
+/// Material 3 snackbar: `inverseSurface` container with 4 pt extra-small corners,
+/// 48 pt minimum height, level-3 elevation and a 48 pt close target.
 struct M3Snackbar: View {
     let notice: Notice
     let onDismiss: () -> Void
@@ -22,7 +24,7 @@ struct M3Snackbar: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             Image(systemName: iconName)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(iconColor)
                 .accessibilityHidden(true)
 
@@ -34,20 +36,19 @@ struct M3Snackbar: View {
 
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(m3.inverseOnSurface.opacity(0.8))
-                    .frame(width: 36, height: 36)
-                    .contentShape(Circle())
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(m3.inverseOnSurface)
+                    .frame(width: 48, height: 48)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(L10n.t("common.close")))
         }
         .padding(.leading, 16)
-        .padding(.trailing, 8)
-        .padding(.vertical, 10)
-        .frame(minHeight: 56)
-        .background(m3.inverseSurface, in: M3Shape.rounded(M3Shape.medium))
-        .shadow(color: Color.black.opacity(0.25), radius: 16, x: 0, y: 6)
+        .padding(.trailing, 4)
+        .frame(minHeight: 48)
+        .background(m3.inverseSurface, in: M3Shape.rounded(M3Shape.extraSmall))
+        .m3Shadow(M3Elevation.level3)
     }
 
     private var iconName: String {

@@ -20,11 +20,13 @@ struct EndpointPickerView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     currentCard
 
-                    VStack(spacing: 10) {
-                        ForEach(WarpEndpointCatalog.presets) { preset in
+                    M3ListGroup {
+                        let presets = WarpEndpointCatalog.presets
+                        ForEach(Array(presets.enumerated()), id: \.element.id) { index, preset in
                             M3SelectRow(
                                 title: title(for: preset),
                                 subtitle: subtitle(for: preset),
+                                position: M3ListPosition(index: index, count: presets.count),
                                 isSelected: settings.selectedEndpointId == preset.id
                             ) {
                                 select(preset)
@@ -38,8 +40,8 @@ struct EndpointPickerView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 4)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 28)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 24)
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
             }
@@ -50,19 +52,18 @@ struct EndpointPickerView: View {
 
     private var currentCard: some View {
         M3Card(
-            fill: m3.primaryContainer.opacity(m3.isDarkScheme ? 0.45 : 0.6),
-            border: m3.primary.opacity(0.25),
+            variant: .filled,
             cornerRadius: M3Shape.large,
-            padding: 16
+            padding: 16,
+            fill: m3.primaryContainer
         ) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     Image(systemName: "dot.radiowaves.left.and.right")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: 16, weight: .semibold))
                         .accessibilityHidden(true)
-                    Text(L10n.t("endpoint.current.label").uppercased())
-                        .font(M3Type.labelSmall)
-                        .tracking(0.7)
+                    Text(L10n.t("endpoint.current.label"))
+                        .font(M3Type.labelLargeEmphasized)
                 }
                 .foregroundStyle(m3.onPrimaryContainer)
 
@@ -76,7 +77,7 @@ struct EndpointPickerView: View {
                 if let host = app.profile?.endpointHost, !host.isEmpty {
                     Text(L10n.t("endpoint.apiHost", WarpEndpointCatalog.normalizedHostPort(host)))
                         .font(M3Type.bodySmall)
-                        .foregroundStyle(m3.onPrimaryContainer.opacity(0.85))
+                        .foregroundStyle(m3.onPrimaryContainer)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

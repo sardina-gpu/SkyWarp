@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// Material 3 basic dialog card. The scrim and transitions live in `RootView`.
+/// Material 3 Expressive dialog card: `surfaceContainerHigh`, 28 pt corners,
+/// 24 pt padding, a 48 pt tonal icon container and text buttons. The scrim and
+/// transitions live in `RootView`.
 struct M3Dialog: View {
     let systemImage: String
     let title: String
@@ -15,9 +17,9 @@ struct M3Dialog: View {
     @Environment(\.m3) private var m3
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 0) {
             Image(systemName: systemImage)
-                .font(.system(size: 22, weight: .semibold))
+                .font(.system(size: 24, weight: .semibold))
                 .foregroundStyle(isDestructive ? m3.onErrorContainer : m3.onSecondaryContainer)
                 .frame(width: 48, height: 48)
                 .background(
@@ -25,11 +27,13 @@ struct M3Dialog: View {
                     in: Circle()
                 )
                 .accessibilityHidden(true)
+                .padding(.bottom, 16)
 
             Text(title)
-                .font(M3Type.headlineMedium)
+                .font(M3Type.headlineSmall)
                 .foregroundStyle(m3.onSurface)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 12)
 
             Text(message)
                 .font(M3Type.bodyMedium)
@@ -42,29 +46,25 @@ struct M3Dialog: View {
                     M3Button(
                         title: cancelTitle,
                         variant: .text,
-                        size: .medium,
+                        size: .small,
                         isEnabled: !isLoading,
                         action: onCancel
                     )
                 }
                 M3Button(
                     title: confirmTitle,
-                    variant: isDestructive ? .destructive : .filled,
-                    size: .medium,
+                    variant: isDestructive ? .destructiveText : .filled,
+                    size: .small,
                     isLoading: isLoading,
                     action: onConfirm
                 )
             }
-            .padding(.top, 4)
+            .padding(.top, 20)
         }
         .padding(24)
         .frame(maxWidth: 420, alignment: .leading)
         .background(m3.surfaceContainerHigh, in: M3Shape.rounded(M3Shape.extraLarge))
-        .overlay {
-            M3Shape.rounded(M3Shape.extraLarge)
-                .strokeBorder(m3.outlineVariant.opacity(0.4), lineWidth: 1)
-        }
-        .shadow(color: Color.black.opacity(m3.isDarkScheme ? 0.45 : 0.18), radius: 30, x: 0, y: 14)
+        .m3Shadow(M3Elevation.level3)
         .padding(.horizontal, 24)
     }
 }

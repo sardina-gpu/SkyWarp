@@ -1,35 +1,51 @@
 import SwiftUI
 
-/// Material 3 Expressive style loading indicator: a scalloped shape that breathes
-/// while slowly rotating. Falls back to a static shape when Reduce Motion is on.
+/// Material 3 Expressive loading indicator: morphs through seven shape motifs
+/// (soft burst, cookie, pentagon, pill, sunny, diamond, circle) while slowly
+/// rotating. With Reduce Motion on it rests as a static shape.
 struct ExpressiveLoadingIndicator: View {
     var color: Color
     var size: CGFloat = 24
     var accessibilityLabel: String? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isSpinning = false
-    @State private var isPulsing = false
+    @State private var morphing = false
+    @State private var rotating = false
+
+    private let sequence = M3ShapeKind.loadingSequence
 
     var body: some View {
-        WarpBloomShape(lobes: isPulsing ? 8 : 5, amplitude: isPulsing ? 0.12 : 0.06)
-            .fill(color)
-            .frame(width: size, height: size)
-            .rotationEffect(.degrees(isSpinning ? 360 : 0))
-            .animation(
-                reduceMotion ? nil : .linear(duration: 1.9).repeatForever(autoreverses: false),
-                value: isSpinning
-            )
-            .animation(
-                reduceMotion ? nil : .easeInOut(duration: 0.72).repeatForever(autoreverses: true),
-                value: isPulsing
-            )
-            .onAppear {
-                guard !reduceMotion else { return }
-                isSpinning = true
-                isPulsing = true
+        M3ExpressiveShape(
+            kinds: sequence,
+            progress: reduceMotion ? 0 : (morphing ? Double(sequence.count) : 0)
+        )
+        .fill(color)
+        .frame(width: size, height: size)
+        .rotationEffect(.degrees(reduceMotion ? 0 : (rotating ? 360 : 0)))
+        .animation(
+            reduceMotion ? nil : .linear(duration: 2.8).repeatForever(autoreverses: false),
+            value: morphing
+        )
+        .animation(
+            reduceMotion ? nil : .linear(duration: 5.6).repeatForever(autoreverses: false),
+            value: rotating
+        )
+        .onAppear { startIfAllowed() }
+        .onChange(of: reduceMotion) { _, newValue in
+            if newValue {
+                morphing = false
+                rotating = false
+            } else {
+                startIfAllowed()
             }
-            .modifier(OptionalAccessibilityLabel(label: accessibilityLabel))
+        }
+        .modifier(OptionalAccessibilityLabel(label: accessibilityLabel))
+    }
+
+    private func startIfAllowed() {
+        guard !reduceMotion else { return }
+        morphing = true
+        rotating = true
     }
 }
 
@@ -41,6 +57,7 @@ private struct OptionalAccessibilityLabel: ViewModifier {
             content
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(label))
+                .accessibilityAddTraits(.updatesFrequently)
         } else {
             content.accessibilityHidden(true)
         }

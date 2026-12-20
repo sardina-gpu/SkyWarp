@@ -33,10 +33,9 @@ struct RootView: View {
                     .transition(.opacity)
             } else {
                 OnboardingView()
-                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                    .transition(onboardingTransition)
             }
         }
-        .environment(\.m3, palette)
         .preferredColorScheme(settings.appearance.colorScheme)
         .animation(m3Motion(M3Motion.spatialDefault, reduceMotion: reduceMotion), value: settings.hasCompletedOnboarding)
         .animation(m3Motion(M3Motion.spatialDefault, reduceMotion: reduceMotion), value: app.notice)
@@ -44,6 +43,21 @@ struct RootView: View {
         .overlay(alignment: .bottom) { snackbarOverlay }
         .overlay { dialogOverlay }
         .task { await app.bootstrap() }
+        .environment(\.m3, palette)
+    }
+
+    private var onboardingTransition: AnyTransition {
+        if reduceMotion {
+            return .opacity
+        }
+        return .opacity.combined(with: .scale(scale: 0.98))
+    }
+
+    private var dialogTransition: AnyTransition {
+        if reduceMotion {
+            return .opacity
+        }
+        return .opacity.combined(with: .scale(scale: 0.96))
     }
 
     // MARK: - Main shell
@@ -57,13 +71,11 @@ struct RootView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         } else {
-            ZStack(alignment: .bottom) {
-                tabContent
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                M3BottomBar(selection: $app.selectedTab)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
-            }
+            tabContent
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    M3BottomBar(selection: $app.selectedTab)
+                }
         }
     }
 
@@ -90,14 +102,14 @@ struct RootView: View {
             .frame(maxWidth: 520)
             .padding(.horizontal, 16)
             .padding(.bottom, snackbarBottomPadding)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
             .zIndex(10)
         }
     }
 
     private var snackbarBottomPadding: CGFloat {
         if !settings.hasCompletedOnboarding { return 24 }
-        return usesRail ? 28 : 92
+        return usesRail ? 28 : 76
     }
 
     // MARK: - Dialog
@@ -106,7 +118,7 @@ struct RootView: View {
     private var dialogOverlay: some View {
         if let dialog = app.activeDialog {
             ZStack {
-                Color.black.opacity(0.45)
+                palette.scrim.opacity(0.32)
                     .ignoresSafeArea()
                     .onTapGesture { app.dismissDialog() }
                     .accessibilityHidden(true)
@@ -124,9 +136,9 @@ struct RootView: View {
                         onCancel: { app.dismissDialog() },
                         onConfirm: { Task { await app.confirmResetDevice() } }
                     )
+                    .transition(dialogTransition)
                 }
             }
-            .transition(.opacity)
             .zIndex(20)
         }
     }

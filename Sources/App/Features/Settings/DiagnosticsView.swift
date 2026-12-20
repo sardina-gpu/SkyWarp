@@ -16,15 +16,15 @@ struct DiagnosticsView: View {
             onClose: { dismiss() }
         ) {
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 24) {
                     traceSection
                     if let stats = app.stats {
                         statsSection(stats)
                     }
                     logsSection
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 28)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 24)
                 .frame(maxWidth: 680)
                 .frame(maxWidth: .infinity)
             }
@@ -37,7 +37,7 @@ struct DiagnosticsView: View {
     // MARK: - Trace
 
     private var traceSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 8) {
                 M3SectionHeader(
                     title: L10n.t("diagnostics.trace.title"),
@@ -55,12 +55,7 @@ struct DiagnosticsView: View {
                 }
             }
 
-            M3Card(
-                fill: m3.surfaceContainerLow,
-                border: m3.outlineVariant.opacity(0.35),
-                cornerRadius: M3Shape.large,
-                padding: 16
-            ) {
+            M3Card(variant: .elevated, padding: 16) {
                 if let info = app.connectionInfo {
                     VStack(spacing: 12) {
                         traceRow(title: L10n.t("diagnostics.trace.ip"), value: info.ip, color: m3.onSurface)
@@ -84,7 +79,7 @@ struct DiagnosticsView: View {
                         )
                     }
                 } else if let errorText = app.checkErrorText {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 12) {
                         Text(errorText)
                             .font(M3Type.bodySmall)
                             .foregroundStyle(m3.error)
@@ -127,7 +122,7 @@ struct DiagnosticsView: View {
     private func traceRow(title: String, value: String, color: Color) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(title)
-                .font(M3Type.bodySmall)
+                .font(M3Type.bodyMedium)
                 .foregroundStyle(m3.onSurfaceVariant)
             Spacer(minLength: 8)
             Text(value)
@@ -143,7 +138,7 @@ struct DiagnosticsView: View {
 
     private var divider: some View {
         Rectangle()
-            .fill(m3.outlineVariant.opacity(0.45))
+            .fill(m3.outlineVariant)
             .frame(height: 1)
             .accessibilityHidden(true)
     }
@@ -151,17 +146,12 @@ struct DiagnosticsView: View {
     // MARK: - Tunnel stats
 
     private func statsSection(_ stats: TunnelStats) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             M3SectionHeader(
                 title: L10n.t("diagnostics.stats.title"),
                 subtitle: L10n.t("diagnostics.stats.subtitle")
             )
-            M3Card(
-                fill: m3.surfaceContainerLow,
-                border: m3.outlineVariant.opacity(0.35),
-                cornerRadius: M3Shape.large,
-                padding: 16
-            ) {
+            M3Card(variant: .elevated, padding: 16) {
                 VStack(spacing: 12) {
                     traceRow(title: L10n.t("diagnostics.stats.interface"), value: stats.interfaceName ?? "—", color: m3.onSurface)
                     divider
@@ -187,7 +177,7 @@ struct DiagnosticsView: View {
     // MARK: - Logs
 
     private var logsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 8) {
                 M3SectionHeader(
                     title: L10n.t("diagnostics.logs.title"),
@@ -230,12 +220,7 @@ struct DiagnosticsView: View {
                     message: L10n.t("diagnostics.logs.empty.message")
                 )
             } else {
-                M3Card(
-                    fill: m3.surfaceContainerLow,
-                    border: m3.outlineVariant.opacity(0.35),
-                    cornerRadius: M3Shape.large,
-                    padding: 14
-                ) {
+                M3Card(variant: .filled, padding: 16) {
                     LazyVStack(alignment: .leading, spacing: 8) {
                         ForEach(app.combinedLogs) { entry in
                             logRow(entry)
@@ -250,7 +235,7 @@ struct DiagnosticsView: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(Formatting.shortTime(entry.timestamp))
                 .font(.system(.caption2, design: .monospaced, weight: .semibold))
-                .foregroundStyle(m3.outline)
+                .foregroundStyle(m3.onSurfaceVariant)
             Circle()
                 .fill(entry.isError ? m3.error : m3.primary)
                 .frame(width: 6, height: 6)

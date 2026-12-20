@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Shared layout for modal sheets: expressive title, tonal close button and content.
+/// Shared layout for modal sheets: emphasized headline, supporting line, tonal
+/// close button and content on a flat `surface`.
 struct M3SheetScaffold<Content: View>: View {
     let title: String
     var subtitle: String? = nil
@@ -12,14 +13,15 @@ struct M3SheetScaffold<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(M3Type.headlineMedium)
+                        .font(M3Type.headlineMediumEmphasized)
                         .foregroundStyle(m3.onSurface)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     if let subtitle {
                         Text(subtitle)
-                            .font(M3Type.bodySmall)
+                            .font(M3Type.bodyMedium)
                             .foregroundStyle(m3.onSurfaceVariant)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -29,13 +31,13 @@ struct M3SheetScaffold<Content: View>: View {
                     systemName: "xmark",
                     accessibilityLabel: L10n.t("common.close"),
                     variant: .tonal,
-                    diameter: 40,
+                    diameter: 48,
                     action: onClose
                 )
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 22)
-            .padding(.bottom, 14)
+            .padding(.horizontal, 24)
+            .padding(.top, 24)
+            .padding(.bottom, 16)
 
             content()
         }
@@ -44,27 +46,34 @@ struct M3SheetScaffold<Content: View>: View {
     }
 }
 
-/// Selectable single-choice row with a radio indicator.
+/// Single-choice row for an expressive segmented list. Rest state sits on
+/// `surfaceContainerLow` with 16 pt outer / 4 pt inner corners; selection fills
+/// `secondaryContainer` and morphs the row to 16 pt all around.
 struct M3SelectRow: View {
     let title: String
     var subtitle: String? = nil
+    var position: M3ListPosition = .single
     let isSelected: Bool
     let action: () -> Void
 
     @Environment(\.m3) private var m3
 
     var body: some View {
-        Button(action: action) {
+        M3ListButton(position: position, isSelected: isSelected, action: action) {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(M3Type.titleSmall)
-                        .foregroundStyle(m3.onSurface)
+                        .font(M3Type.bodyLargeEmphasized)
+                        .foregroundStyle(isSelected ? m3.onSecondaryContainer : m3.onSurface)
                         .multilineTextAlignment(.leading)
                     if let subtitle {
                         Text(subtitle)
                             .font(M3Type.bodySmall)
-                            .foregroundStyle(m3.onSurfaceVariant)
+                            .foregroundStyle(
+                                isSelected
+                                    ? m3.onSecondaryContainer.opacity(0.82)
+                                    : m3.onSurfaceVariant
+                            )
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -82,38 +91,28 @@ struct M3SelectRow: View {
                 }
                 .accessibilityHidden(true)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 13)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(
-                isSelected ? m3.secondaryContainer.opacity(0.7) : m3.surfaceContainerLow,
-                in: M3Shape.rounded(M3Shape.large)
-            )
-            .overlay {
-                M3Shape.rounded(M3Shape.large)
-                    .strokeBorder(
-                        isSelected ? m3.primary.opacity(0.5) : m3.outlineVariant.opacity(0.4),
-                        lineWidth: 1
-                    )
-            }
-            .contentShape(M3Shape.rounded(M3Shape.large))
+            .accessibilityElement(children: .combine)
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }
 
-/// Press feedback for full-width rows inside cards.
+/// State-layer press feedback for full-width rows and external links that are not
+/// `M3ListButton`s (for example `Link` rows in the About sheet).
 struct RowPressStyle: ButtonStyle {
+    var palette: M3Colors = .light
+
     func makeBody(configuration: Configuration) -> some View {
+        let shape = M3Shape.rounded(M3Shape.large)
         configuration.label
-            .opacity(configuration.isPressed ? 0.6 : 1)
-            .animation(M3Motion.spatialFast, value: configuration.isPressed)
+            .background(
+                shape.fill(palette.onSurface.opacity(configuration.isPressed ? M3StateLayer.pressed : 0))
+            )
+            .contentShape(shape)
     }
 }
 
-/// Empty-state block used inside sheets when there is nothing to show yet.
+/// Empty-state card for sheets when there is nothing to show yet: a flat
+/// `surfaceContainerLow` card with an expressive shape holding the icon.
 struct M3EmptyState: View {
     let systemImage: String
     let title: String
@@ -123,14 +122,18 @@ struct M3EmptyState: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.system(size: 24, weight: .semibold))
-                .foregroundStyle(m3.onSecondaryContainer)
-                .frame(width: 60, height: 60)
-                .background(m3.secondaryContainer, in: Circle())
-                .accessibilityHidden(true)
+            ZStack {
+                M3ExpressiveShape(.softBurst)
+                    .fill(m3.primaryContainer)
+                Image(systemName: systemImage)
+                    .font(.system(size: 28, weight: .semibold))
+                    .foregroundStyle(m3.onPrimaryContainer)
+            }
+            .frame(width: 76, height: 76)
+            .accessibilityHidden(true)
+
             Text(title)
-                .font(M3Type.titleMedium)
+                .font(M3Type.titleMediumEmphasized)
                 .foregroundStyle(m3.onSurface)
                 .multilineTextAlignment(.center)
             Text(message)
@@ -142,5 +145,6 @@ struct M3EmptyState: View {
         .padding(24)
         .frame(maxWidth: .infinity)
         .background(m3.surfaceContainerLow, in: M3Shape.rounded(M3Shape.extraLarge))
+        .accessibilityElement(children: .combine)
     }
 }

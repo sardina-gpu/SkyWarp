@@ -4,7 +4,6 @@ struct ConnectView: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var tunnel: TunnelManager
     @Environment(\.m3) private var m3
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
         GeometryReader { geometry in
@@ -23,34 +22,28 @@ struct ConnectView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
-                .padding(.bottom, bottomInset)
+                .padding(.bottom, 24)
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: geometry.size.height, alignment: .top)
             }
-            .background {
-                ConnectBackdrop(state: tunnel.status)
-            }
+            .background(m3.surface)
         }
-    }
-
-    private var bottomInset: CGFloat {
-        horizontalSizeClass == .regular ? 36 : 118
     }
 
     private func orbDiameter(for size: CGSize) -> CGFloat {
         let width = min(size.width, 560)
-        return min(max(width * 0.56, 196), 256)
+        return min(max(width * 0.54, 188), 244)
     }
 
     // MARK: - Header
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
-            WarpLogoMark(size: 38)
+            WarpLogoMark(size: 40)
             VStack(alignment: .leading, spacing: 1) {
                 Text("SkyWarp")
-                    .font(M3Type.headlineSmall)
+                    .font(M3Type.titleLargeEmphasized)
                     .foregroundStyle(m3.onSurface)
                 Text(L10n.t("connect.tagline"))
                     .font(M3Type.bodySmall)
@@ -75,16 +68,16 @@ struct ConnectView: View {
     private func hero(diameter: CGFloat) -> some View {
         VStack(spacing: 12) {
             statusPill
-                .padding(.top, 6)
+                .padding(.top, 8)
 
             ConnectOrb(status: tunnel.status, isRegistering: app.isRegistering, diameter: diameter) {
                 Haptics.impact(.medium)
                 app.toggleConnection()
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, 2)
 
             Text(headline)
-                .font(M3Type.headlineMedium)
+                .font(M3Type.headlineMediumEmphasized)
                 .foregroundStyle(m3.onSurface)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -103,19 +96,15 @@ struct ConnectView: View {
     private var statusPill: some View {
         HStack(spacing: 8) {
             M3StatusDot(color: statusColor, pulsing: isPulsing)
-            Text(statusLabel.uppercased())
-                .font(M3Type.labelMedium)
-                .tracking(0.9)
+            Text(statusLabel)
+                .font(M3Type.labelLargeEmphasized)
                 .foregroundStyle(m3.onSurfaceVariant)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(m3.surfaceContainerHigh.opacity(0.9), in: Capsule())
-        .overlay {
-            Capsule().strokeBorder(m3.outlineVariant.opacity(0.5), lineWidth: 1)
-        }
+        .background(m3.surfaceContainer, in: M3Shape.rounded(M3Shape.small))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(L10n.t("connect.status.a11y", statusLabel)))
     }
@@ -179,7 +168,7 @@ struct ConnectView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.t("connect.error.title"))
-                    .font(M3Type.titleSmall)
+                    .font(M3Type.titleSmallEmphasized)
                     .foregroundStyle(m3.onErrorContainer)
                 Text(text)
                     .font(M3Type.bodySmall)
@@ -189,11 +178,12 @@ struct ConnectView: View {
                     M3Button(
                         title: L10n.t("common.retry"),
                         systemImage: "arrow.clockwise",
-                        variant: .tonal,
+                        variant: .filled,
                         size: .small
                     ) {
                         Task { await app.connect() }
                     }
+                    .padding(.top, 2)
                 }
             }
             Spacer(minLength: 0)
@@ -209,18 +199,18 @@ struct ConnectView: View {
 
     @ViewBuilder
     private var connectedDetails: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
             statsCard
             connectionInfoCard
         }
-        .padding(.top, 22)
+        .padding(.top, 24)
     }
 
     private var statsCard: some View {
         let rx = app.stats.map { Formatting.bytes($0.rxBytes) } ?? "—"
         let tx = app.stats.map { Formatting.bytes($0.txBytes) } ?? "—"
         let uptime = app.stats.map { Formatting.duration($0.uptime) } ?? "00:00:00"
-        return M3Card(fill: m3.surfaceContainerLow, border: m3.outlineVariant.opacity(0.35), cornerRadius: M3Shape.extraLarge, padding: 16) {
+        return M3Card(variant: .elevated, padding: 16) {
             HStack(alignment: .top, spacing: 0) {
                 StatTile(systemImage: "arrow.down.left", title: L10n.t("connect.stats.received"), value: rx)
                 statDivider
@@ -234,24 +224,24 @@ struct ConnectView: View {
 
     private var statDivider: some View {
         Rectangle()
-            .fill(m3.outlineVariant.opacity(0.5))
-            .frame(width: 1, height: 58)
+            .fill(m3.outlineVariant)
+            .frame(width: 1, height: 56)
             .accessibilityHidden(true)
     }
 
     private var connectionInfoCard: some View {
-        M3Card(fill: m3.surfaceContainerLow, border: m3.outlineVariant.opacity(0.35), cornerRadius: M3Shape.extraLarge, padding: 16) {
+        M3Card(variant: .elevated, padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
+                HStack(spacing: 8) {
                     Text(L10n.t("connect.info.title"))
-                        .font(M3Type.titleMedium)
+                        .font(M3Type.titleMediumEmphasized)
                         .foregroundStyle(m3.onSurface)
-                    Spacer()
+                    Spacer(minLength: 8)
                     M3IconButton(
                         systemName: "arrow.clockwise",
                         accessibilityLabel: L10n.t("connect.info.refresh"),
                         variant: .tonal,
-                        diameter: 38,
+                        diameter: 40,
                         isEnabled: !app.isCheckingConnection,
                         showsProgress: app.isCheckingConnection
                     ) {
@@ -308,12 +298,15 @@ struct ConnectView: View {
 
     private func infoRow(icon: String, title: String, value: String, valueColor: Color) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(m3.onSecondaryContainer)
-                .frame(width: 34, height: 34)
-                .background(m3.secondaryContainer, in: Circle())
-                .accessibilityHidden(true)
+            ZStack {
+                Circle()
+                    .fill(m3.secondaryContainer)
+                    .frame(width: 40, height: 40)
+                Image(systemName: icon)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(m3.onSecondaryContainer)
+            }
+            .accessibilityHidden(true)
             Text(title)
                 .font(M3Type.bodyMedium)
                 .foregroundStyle(m3.onSurfaceVariant)
@@ -331,30 +324,33 @@ struct ConnectView: View {
     // MARK: - Idle tips
 
     private var tipsCard: some View {
-        M3Card(fill: m3.surfaceContainerLow, border: m3.outlineVariant.opacity(0.35), cornerRadius: M3Shape.extraLarge, padding: 18) {
+        M3Card(variant: .elevated, padding: 20) {
             VStack(alignment: .leading, spacing: 16) {
                 Text(L10n.t("connect.tips.title"))
-                    .font(M3Type.titleMedium)
+                    .font(M3Type.titleMediumEmphasized)
                     .foregroundStyle(m3.onSurface)
                 tipRow(icon: "bolt.fill", title: L10n.t("connect.tips.protocol.title"), text: L10n.t("connect.tips.protocol.text"))
                 tipRow(icon: "wand.and.stars", title: L10n.t("connect.tips.setup.title"), text: L10n.t("connect.tips.setup.text"))
                 tipRow(icon: "lock.fill", title: L10n.t("connect.tips.keys.title"), text: L10n.t("connect.tips.keys.text"))
             }
         }
-        .padding(.top, 8)
+        .padding(.top, 12)
     }
 
     private func tipRow(icon: String, title: String, text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(m3.onPrimaryContainer)
-                .frame(width: 36, height: 36)
-                .background(m3.primaryContainer, in: Circle())
-                .accessibilityHidden(true)
+            ZStack {
+                Circle()
+                    .fill(m3.primaryContainer)
+                    .frame(width: 40, height: 40)
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(m3.onPrimaryContainer)
+            }
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(M3Type.titleSmall)
+                    .font(M3Type.titleSmallEmphasized)
                     .foregroundStyle(m3.onSurface)
                 Text(text)
                     .font(M3Type.bodySmall)
@@ -378,7 +374,7 @@ private struct StatTile: View {
     var body: some View {
         VStack(spacing: 6) {
             Image(systemName: systemImage)
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: 15, weight: .bold))
                 .foregroundStyle(m3.onSecondaryContainer)
                 .frame(width: 32, height: 32)
                 .background(m3.secondaryContainer, in: Circle())
@@ -397,41 +393,5 @@ private struct StatTile: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Soft two-tone aurora behind the connect screen that warms up when the tunnel is up.
-struct ConnectBackdrop: View {
-    let state: TunnelStatus
-
-    @Environment(\.m3) private var m3
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        ZStack {
-            m3.surface
-            RadialGradient(
-                colors: [glowTop.opacity(m3.isDarkScheme ? 0.55 : 0.75), .clear],
-                center: .topTrailing,
-                startRadius: 10,
-                endRadius: 430
-            )
-            RadialGradient(
-                colors: [glowBottom.opacity(m3.isDarkScheme ? 0.42 : 0.65), .clear],
-                center: .bottomLeading,
-                startRadius: 10,
-                endRadius: 400
-            )
-        }
-        .ignoresSafeArea()
-        .animation(m3Motion(M3Motion.effects, reduceMotion: reduceMotion), value: state)
-    }
-
-    private var glowTop: Color {
-        state == .connected ? m3.primaryContainer : m3.primaryContainer.opacity(0.85)
-    }
-
-    private var glowBottom: Color {
-        state == .connected ? m3.tertiaryContainer : m3.secondaryContainer
     }
 }

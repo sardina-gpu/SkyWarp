@@ -1,26 +1,49 @@
 import SwiftUI
 
-/// Filled tonal container in the Material 3 Expressive style: large rounded corners,
-/// no decorative shadows, hierarchy through color roles.
+enum M3CardVariant {
+    case filled
+    case elevated
+    case outlined
+}
+
+/// Material 3 card (12 pt medium corners). Filled cards use `surfaceContainerHighest`,
+/// elevated cards `surfaceContainerLow` with a level-1 elevation, outlined cards sit
+/// on `surface` with a 1 pt `outlineVariant` stroke. No gradients or decorative
+/// borders: hierarchy comes from the tonal color roles.
 struct M3Card<Content: View>: View {
+    var variant: M3CardVariant = .elevated
+    var cornerRadius: CGFloat = M3Shape.medium
+    var padding: CGFloat = M3Spacing.md
     var fill: Color? = nil
-    var border: Color? = nil
-    var cornerRadius: CGFloat = M3Shape.extraLarge
-    var padding: CGFloat = M3Spacing.lg
     @ViewBuilder var content: () -> Content
 
     @Environment(\.m3) private var m3
 
     var body: some View {
-        content()
+        let shape = M3Shape.rounded(cornerRadius)
+        let base = content()
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(fill ?? m3.surfaceContainerLow, in: M3Shape.rounded(cornerRadius))
+            .background(resolvedSurface, in: shape)
             .overlay {
-                if let border {
-                    M3Shape.rounded(cornerRadius).strokeBorder(border, lineWidth: 1)
+                if variant == .outlined && fill == nil {
+                    shape.strokeBorder(m3.outlineVariant, lineWidth: 1)
                 }
             }
+        if variant == .elevated && fill == nil {
+            base.m3Shadow(M3Elevation.level1)
+        } else {
+            base
+        }
+    }
+
+    private var resolvedSurface: Color {
+        if let fill { return fill }
+        switch variant {
+        case .filled: return m3.surfaceContainerHighest
+        case .elevated: return m3.surfaceContainerLow
+        case .outlined: return m3.surface
+        }
     }
 }
 
@@ -32,7 +55,7 @@ enum M3ChipTone {
     case outline
 }
 
-/// Compact pill for status and metadata.
+/// Material 3 Expressive chip: 32 pt tall, 8 pt corners, optional leading icon.
 struct M3Chip: View {
     let title: String
     var systemImage: String? = nil
@@ -41,23 +64,24 @@ struct M3Chip: View {
     @Environment(\.m3) private var m3
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 6) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(size: 15, weight: .semibold))
                     .accessibilityHidden(true)
             }
             Text(title)
-                .font(M3Type.labelSmall)
+                .font(M3Type.labelLargeEmphasized)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
         .foregroundStyle(foreground)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(background, in: Capsule())
+        .padding(.horizontal, 12)
+        .frame(minHeight: 32)
+        .background(background, in: M3Shape.rounded(M3Shape.small))
         .overlay {
             if tone == .outline {
-                Capsule().strokeBorder(m3.outlineVariant, lineWidth: 1)
+                M3Shape.rounded(M3Shape.small).strokeBorder(m3.outline, lineWidth: 1)
             }
         }
         .accessibilityElement(children: .combine)
@@ -66,7 +90,7 @@ struct M3Chip: View {
     private var foreground: Color {
         switch tone {
         case .neutral: return m3.onSecondaryContainer
-        case .primary: return m3.onPrimaryContainer
+        case .primary: return m3.onPrimary
         case .tertiary: return m3.onTertiaryContainer
         case .success: return m3.onPrimaryContainer
         case .outline: return m3.onSurfaceVariant
@@ -76,7 +100,7 @@ struct M3Chip: View {
     private var background: Color {
         switch tone {
         case .neutral: return m3.secondaryContainer
-        case .primary: return m3.primaryContainer
+        case .primary: return m3.primary
         case .tertiary: return m3.tertiaryContainer
         case .success: return m3.primaryContainer
         case .outline: return .clear
@@ -84,7 +108,7 @@ struct M3Chip: View {
     }
 }
 
-/// Small colored dot used for connection status next to an eyebrow label.
+/// Small status dot that can pulse while a connection is being negotiated.
 struct M3StatusDot: View {
     let color: Color
     var pulsing: Bool = false
@@ -94,24 +118,28 @@ struct M3StatusDot: View {
 
     var body: some View {
         ZStack {
-            Circle()
-                .fill(color.opacity(0.25))
-                .frame(width: 16, height: 16)
-                .scaleEffect(expanded ? 1.15 : 0.7)
-                .opacity(expanded ? 0.35 : 0.9)
-                .animation(
-                    reduceMotion || !pulsing
-                        ? nil
-                        : .easeInOut(duration: 1.1).repeatForever(autoreverses: true),
-                    value: expanded
-                )
+            if pulsing && !reduceMotion {
+                Circle()
+                    .fill(color.opacity(0.35))
+                    .frame(width: 10, height: 10)
+                    .scaleEffect(expanded ? 1.9 : 0.8)
+                    .opacity(expanded ? 0 : 1)
+                    .animation(
+                        .easeOut(duration: 1.3).repeatForever(autoreverses: false),
+                        value: expanded
+                    )
+            }
             Circle()
                 .fill(color)
-                .frame(width: 8, height: 8)
+                .frame(width: 10, height: 10)
         }
         .frame(width: 16, height: 16)
-        .onAppear {
-            if pulsing && !reduceMotion { expanded = true }
+        .onAppear { expanded = pulsing && !reduceMotion }
+        .onChange(of: pulsing) { _, newValue in
+            expanded = newValue && !reduceMotion
+        }
+        .onChange(of: reduceMotion) { _, newValue in
+            expanded = pulsing && !newValue
         }
         .accessibilityHidden(true)
     }
@@ -127,7 +155,7 @@ struct M3SectionHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(M3Type.titleMedium)
+                .font(M3Type.titleMediumEmphasized)
                 .foregroundStyle(m3.onSurface)
             if let subtitle {
                 Text(subtitle)
@@ -139,10 +167,12 @@ struct M3SectionHeader: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// One-line icon + title + subtitle row used inside tonal cards.
+/// Content row used inside Material 3 Expressive segmented lists: 40 pt tonal
+/// leading avatar, title + supporting text, optional trailing value and chevron.
 struct M3InfoRow: View {
     let systemImage: String
     let title: String
@@ -154,26 +184,26 @@ struct M3InfoRow: View {
     @Environment(\.m3) private var m3
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
+        HStack(alignment: .center, spacing: 12) {
             ZStack {
                 Circle()
                     .fill(m3.secondaryContainer)
                     .frame(width: 40, height: 40)
                 Image(systemName: systemImage)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 20, weight: .regular))
                     .foregroundStyle(m3.onSecondaryContainer)
             }
             .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(M3Type.bodyMedium)
-                    .foregroundStyle(m3.onSurfaceVariant)
+                    .font(M3Type.bodyLarge)
+                    .foregroundStyle(m3.onSurface)
                     .lineLimit(2)
                 if let subtitle {
                     Text(subtitle)
                         .font(M3Type.bodySmall)
-                        .foregroundStyle(m3.outline)
+                        .foregroundStyle(m3.onSurfaceVariant)
                         .lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -184,22 +214,21 @@ struct M3InfoRow: View {
 
             if let value {
                 Text(value)
-                    .font(M3Type.titleSmall)
-                    .foregroundStyle(valueColor ?? m3.onSurface)
+                    .font(M3Type.labelLargeEmphasized)
+                    .foregroundStyle(valueColor ?? m3.onSurfaceVariant)
                     .multilineTextAlignment(.trailing)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.75)
             }
 
             if showsChevron {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(m3.outline)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(m3.onSurfaceVariant)
                     .accessibilityHidden(true)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-        .contentShape(Rectangle())
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
